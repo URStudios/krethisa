@@ -58,6 +58,8 @@
 
   /* ---------------- toast ---------------- */
   let toastTimer;
+  // a tiny vibration on phones that support it (Android); silently ignored elsewhere
+  function buzz(p) { try { if (navigator.vibrate && !reduced) navigator.vibrate(p); } catch (e) {} }
   function toast(msg, ms) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms || 3200); }
 
   /* ---------------- FX engine: confetti, hearts, fireworks ---------------- */
@@ -128,54 +130,30 @@
     const icons = ['🌸', '💗', '✨', '💛', '🌷'];
     for (let i = 0; i < amount; i++) { const p = document.createElement('span'); p.className = 'petal'; p.textContent = icons[(Math.random() * icons.length) | 0]; p.style.left = Math.random() * 100 + 'vw'; p.style.fontSize = (.7 + Math.random() * 1.4) + 'rem'; p.style.setProperty('--time', (3.2 + Math.random() * 3.2) + 's'); p.style.setProperty('--drift', (-80 + Math.random() * 160) + 'px'); p.style.animationDelay = Math.random() * .8 + 's'; document.body.appendChild(p); setTimeout(() => p.remove(), 7600); }
   }
-  function bigHeart(x, y) { const h = document.createElement('span'); h.className = 'big-heart'; h.textContent = '💗'; h.style.left = x + 'px'; h.style.top = y + 'px'; document.body.appendChild(h); setTimeout(() => h.remove(), 950); confetti(18, { x, y, burst: true, hearts: true }); }
+  function bigHeart(x, y) { buzz(20); const h = document.createElement('span'); h.className = 'big-heart'; h.textContent = '💗'; h.style.left = x + 'px'; h.style.top = y + 'px'; document.body.appendChild(h); setTimeout(() => h.remove(), 950); confetti(18, { x, y, burst: true, hearts: true }); }
   window.KLove = { confetti, fireworks, petals, toast };
 
-  /* ---------------- music box (Web Audio, original little tune) ---------------- */
+  /* ---------------- our song: plays once per visit, never loops ---------------- */
   const music = (function () {
-    let ctx = null, master = null, timer = null, on = false, step = 0, nextT = 0;
-    const chords = [[48, 55, 64, 67], [45, 52, 60, 64], [41, 48, 57, 60], [43, 50, 59, 62]];
-    const melodyA = [[76, 79], [72, 76], [81, 77], [74, 71]], melodyB = [[79, 76], [76, 72], [77, 81], [79, 79]];
-    const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
-    function init() {
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
-      master = ctx.createGain(); master.gain.value = 0;
-      const delay = ctx.createDelay(); delay.delayTime.value = .33;
-      const fb = ctx.createGain(); fb.gain.value = .32;
-      const wet = ctx.createGain(); wet.gain.value = .35;
-      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;
-      master.connect(lp); lp.connect(ctx.destination); lp.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(ctx.destination);
+    const audio = new Audio('assets/audio/our-song.mp3');
+    audio.loop = false; audio.preload = 'none'; audio.volume = .85;
+    let on = false, finished = false;
+    audio.addEventListener('ended', () => { on = false; finished = true; ui(); });
+    audio.addEventListener('pause', () => { if (!audio.ended) { on = false; ui(); } });
+    audio.addEventListener('playing', () => { on = true; ui(); });
+    function start() { // resume (or begin); after it has finished it only plays again if she asks
+      if (finished) return;
+      const p = audio.play(); on = true; ui();
+      if (p && p.catch) p.catch(() => { on = false; ui(); });
     }
-    function note(m, t, vel, len) {
-      const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'sine'; o2.type = 'triangle'; o.frequency.value = mtof(m); o2.frequency.value = mtof(m) * 2;
-      const g2 = ctx.createGain(); g2.gain.value = .12;
-      o.connect(g); o2.connect(g2); g2.connect(g); g.connect(master);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + .01); g.gain.exponentialRampToValueAtTime(.0008, t + len);
-      o.start(t); o2.start(t); o.stop(t + len + .05); o2.stop(t + len + .05);
+    function stop() { audio.pause(); on = false; ui(); }
+    function replay() { finished = false; audio.currentTime = 0; start(); }
+    function ui() {
+      const b = $('#music'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+      $('#music-label').textContent = on ? 'Playing' : finished ? 'Play again' : audio.currentTime > 0 ? 'Resume' : 'Our song';
+      b.setAttribute('aria-label', on ? 'Pause our song' : 'Play our song');
     }
-    const STEP = .34;
-    function schedule() {
-      while (nextT < ctx.currentTime + .6) {
-        const bar = Math.floor(step / 6) % 8, beat = step % 6, ch = chords[bar % 4];
-        const arp = [ch[0], ch[1], ch[2], ch[3], ch[2], ch[1]];
-        note(arp[beat], nextT, beat === 0 ? .16 : .07, beat === 0 ? 2.4 : 1.2);
-        const mel = (bar < 4 ? melodyA : melodyB)[bar % 4];
-        if (beat === 0) note(mel[0], nextT, .12, 2.2);
-        if (beat === 3 && !(bar === 7)) note(mel[1], nextT, .1, 1.8);
-        step++; nextT += STEP;
-      }
-    }
-    function start() {
-      if (!ctx) init();
-      if (ctx.state === 'suspended') ctx.resume();
-      on = true; nextT = ctx.currentTime + .1;
-      master.gain.cancelScheduledValues(ctx.currentTime); master.gain.linearRampToValueAtTime(.55, ctx.currentTime + 1.5);
-      clearInterval(timer); timer = setInterval(schedule, 120); schedule(); ui();
-    }
-    function stop() { if (!ctx) return; on = false; master.gain.cancelScheduledValues(ctx.currentTime); master.gain.linearRampToValueAtTime(0, ctx.currentTime + .6); setTimeout(() => { if (!on) clearInterval(timer); }, 700); ui(); }
-    function ui() { const b = $('#music'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); $('#music-label').textContent = on ? 'Playing' : 'Our tune'; }
-    return { start, stop, toggle() { on ? stop() : start(); store.set('kMusic', on); }, get on() { return on; } };
+    return { start, stop, toggle() { if (on) { stop(); store.set('kMusic', false); } else { finished ? replay() : start(); store.set('kMusic', true); } }, get on() { return on; } };
   })();
   $('#music').addEventListener('click', () => music.toggle());
 
@@ -297,12 +275,16 @@
   /* ---------------- one-year countdown + bar ---------------- */
   const cdEls = { d: $('#cd-d'), h: $('#cd-h'), m: $('#cd-m'), s: $('#cd-s') };
   function setFlip(el, v) { if (el.textContent !== v) { el.textContent = v; if (!reduced) { el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); } } }
+  let prevLeft = null;
   function updateCountdown() {
     const y = yearsDone(), sec = $('#oneyear');
     const celebrating = y >= 1 && NOW() - anniversary(y) < 7 * DAY;
     sec.classList.toggle('anniv-done', celebrating);
     const target = anniversary(y + 1), from = anniversary(y) > START ? anniversary(y) : START;
     const ms = Math.max(0, target - NOW());
+    // if the page is open at the exact moment we turn a year older, celebrate it live
+    if (prevLeft !== null && prevLeft > 0 && y > yearsDone.last) { fireworks(10); confetti(220, { hearts: true }); petals(60); buzz([80, 60, 80, 60, 200]); toast('It’s officially ' + (y === 1 ? 'one whole year' : words(y) + ' years') + ', my love 💍', 8000); starsApi && starsApi.refresh(); updateStory(true); }
+    yearsDone.last = y; prevLeft = ms;
     setFlip(cdEls.d, pad(Math.floor(ms / DAY))); setFlip(cdEls.h, pad(Math.floor(ms % DAY / 3600000)));
     setFlip(cdEls.m, pad(Math.floor(ms % 3600000 / 60000))); setFlip(cdEls.s, pad(Math.floor(ms % 60000 / 1000)));
     const pct = Math.min(100, (NOW() - from) / (target - from) * 100);
@@ -317,14 +299,10 @@
   $('#anniv-fireworks').addEventListener('click', () => fireworks(5));
 
   /* ---------------- 365 stars in a heart ---------------- */
-  (function stars() {
+  const starsApi = (function stars() {
     const cv = $('#stars'), ctx = cv.getContext('2d'), tip = $('#star-tip'), wrap = $('#stars-wrap');
-    let W = 0, H = 0, pts = [], lit = 0, shown = 0, visible = false, raf = 0, hover = -1, t0 = 0, revealed = false;
-    const y = yearsDone(), celebrating = y >= 1 && NOW() - anniversary(y) < 7 * DAY;
-    const yIdx = celebrating ? y - 1 : y; // which year's sky to show
-    const yStart = yIdx === 0 ? START : anniversary(yIdx), yEnd = anniversary(yIdx + 1);
-    const N = Math.round((yEnd - yStart) / DAY);
-    const startOff = offsetOf(yStart);
+    let W = 0, H = 0, pts = [], lit = 0, shown = 0, visible = false, raf = 0, hover = -1, t0 = 0, revealed = false, tipTimer = 0;
+    let N = 365, startOff = 0, yStart = START, yEnd = anniversary(1);
     const fixed = {
       '2026-01-14': 'The very first day. The clock started.', '2026-03-17': 'The first version of this page went live.', '2026-05-17': 'City lights, car talks, our little film.',
       '2026-08-25': 'This page became a whole little universe.', '2026-10-03': 'Hill road, then the café, same afternoon.', '2026-10-12': 'Matching red. Totally unplanned.',
@@ -343,41 +321,49 @@
     function ringPoints(count) {
       const poly = [], M = 600; let len = 0;
       for (let i = 0; i <= M; i++) { const t = i / M * Math.PI * 2; const p = [hx(t), hy(t)]; if (i) len += Math.hypot(p[0] - poly[i - 1][0], p[1] - poly[i - 1][1]); poly.push(p); }
-      const out = []; let acc = 0, j = 1, target = 0; const stepL = len / count;
+      const out = []; let acc = 0, j = 1; const stepL = len / count;
       for (let k = 0; k < count; k++) {
-        target = k * stepL;
+        const target = k * stepL;
         while (j < poly.length) { const seg = Math.hypot(poly[j][0] - poly[j - 1][0], poly[j][1] - poly[j - 1][1]); if (acc + seg >= target) { const f = (target - acc) / (seg || 1); out.push([poly[j - 1][0] + (poly[j][0] - poly[j - 1][0]) * f, poly[j - 1][1] + (poly[j][1] - poly[j - 1][1]) * f]); break; } acc += seg; j++; }
+        if (out.length <= k) out.push(poly[poly.length - 1]); // never drop a day to rounding
       }
       return out;
     }
+    // glow sprites drawn once (much cheaper on phones than a gradient per star per frame)
+    function sprite(rgb) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(' + rgb + ',1)'); gr.addColorStop(1, 'rgba(' + rgb + ',0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return c; }
+    const S_PINK = sprite('255,145,183'), S_GOLD = sprite('246,202,130'), S_WHITE = sprite('255,255,255');
+    function glow(spr, x, y, r, a) { ctx.globalAlpha = Math.max(0, a); ctx.drawImage(spr, x - r, y - r, r * 2, r * 2); ctx.globalAlpha = 1; }
     function layout() {
+      const y = yearsDone(), celebrating = y >= 1 && NOW() - anniversary(y) < 7 * DAY, yIdx = celebrating ? y - 1 : y; // which year's sky to show
+      yStart = yIdx === 0 ? START : anniversary(yIdx); yEnd = anniversary(yIdx + 1);
+      N = Math.round((yEnd - yStart) / DAY); startOff = offsetOf(yStart);
       const cyH = 2.2, scales = [1, .86, .72, .585, .455, .335, .225, .125];
-      const tot = scales.reduce((a, b) => a + b, 0); let counts = scales.map(s => Math.round(N * s / tot));
+      const tot = scales.reduce((a, b) => a + b, 0), counts = scales.map(s => Math.round(N * s / tot));
       counts[0] += N - counts.reduce((a, b) => a + b, 0);
-      // nested hearts, outer ring = earliest days, each scaled around the heart's centre
+      // nested hearts: outer ring = earliest days, each scaled around the heart's centre
       const raw = [];
       scales.forEach((s, i) => { ringPoints(counts[i]).forEach(p => raw.push([p[0] * s, cyH + (p[1] - cyH) * s])); });
-      const pad = 26, minX = -17, maxX = 17, minY = -13, maxY = 18;
-      const sc = Math.min((W - pad * 2) / (maxX - minX), (H - pad * 2) / (maxY - minY));
-      const ox = W / 2, oy = pad + (-minY) * sc + ((H - pad * 2) - (maxY - minY) * sc) / 2;
+      const m = 26, minX = -17, maxX = 17, minY = -13, maxY = 18;
+      const sc = Math.min((W - m * 2) / (maxX - minX), (H - m * 2) / (maxY - minY));
+      const ox = W / 2, oy = m + (-minY) * sc + ((H - m * 2) - (maxY - minY) * sc) / 2;
       pts = raw.map((p, i) => {
         const d = new Date(yStart); d.setDate(d.getDate() + i);
         const off = startOff + i, sp = special(d, off);
-        return { x: ox + p[0] * sc, y: oy + p[1] * sc, d, off, sp, ph: Math.random() * 6.28, sz: sp ? 2.6 : 1.5 + Math.random() * .6 };
+        return { x: ox + p[0] * sc, y: oy + p[1] * sc, d, off, sp, ph: Math.random() * 6.28, sz: (sp ? 2.6 : 1.5 + Math.random() * .6) * (W < 500 ? .85 : 1) };
       });
       pts.center = { x: ox, y: oy + cyH * sc };
-      lit = Math.min(N, Math.max(0, offsetOf(NOW()) - startOff + 1));
-      if (celebrating) lit = N;
+      lit = celebrating ? N : Math.min(N, Math.max(0, offsetOf(NOW()) - startOff + 1));
     }
     function size() {
-      const dpr = Math.min(2, devicePixelRatio || 1); W = wrap.clientWidth; H = Math.round(W / 1.18);
+      const dpr = Math.min(2, devicePixelRatio || 1), w = wrap.clientWidth; if (!w) return;
+      if (w === W && pts.length) return; // phones fire resize when the URL bar moves; nothing to redo
+      W = w; H = Math.round(W / 1.18);
       cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); layout(); if (!visible) draw(performance.now());
     }
-    function glow(x, y, r, col, a) { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col.replace('A', a)); g.addColorStop(1, col.replace('A', 0)); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); }
     function draw(now) {
       ctx.clearRect(0, 0, W, H);
       const tt = now / 1000;
-      if (!revealed) shown = lit; // static before reveal anim
+      if (!revealed) shown = lit; // static before the reveal animation
       // the thread through our days
       ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,145,183,.16)'; ctx.beginPath();
       for (let i = 0; i < Math.min(shown, pts.length); i++) { const p = pts[i]; i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }
@@ -385,18 +371,18 @@
       for (let i = 0; i < pts.length; i++) {
         const p = pts[i], on = i < shown, tw = .65 + .35 * Math.sin(tt * 1.6 + p.ph);
         if (!on) { ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.beginPath(); ctx.arc(p.x, p.y, 1.2, 0, 6.283); ctx.fill(); if (p.sp) { ctx.strokeStyle = 'rgba(246,202,130,.35)'; ctx.beginPath(); ctx.arc(p.x, p.y, 3.2, 0, 6.283); ctx.stroke(); } continue; }
-        if (p.sp) { glow(p.x, p.y, 14, 'rgba(246,202,130,A)', .55 * tw); ctx.fillStyle = '#ffe3a8'; }
-        else { glow(p.x, p.y, 7, 'rgba(255,145,183,A)', .4 * tw); ctx.fillStyle = 'rgba(255,240,246,' + (.55 + .45 * tw) + ')'; }
+        if (p.sp) { glow(S_GOLD, p.x, p.y, 14, .55 * tw); ctx.fillStyle = '#ffe3a8'; }
+        else { glow(S_PINK, p.x, p.y, 7, .4 * tw); ctx.fillStyle = 'rgba(255,240,246,' + (.55 + .45 * tw) + ')'; }
         ctx.beginPath(); ctx.arc(p.x, p.y, p.sz * (i === hover ? 1.8 : 1), 0, 6.283); ctx.fill();
       }
       // today's star pulses
       if (lit > 0 && lit <= pts.length && shown >= lit) { const p = pts[lit - 1], k = (tt % 1.8) / 1.8; ctx.strokeStyle = 'rgba(255,217,160,' + (1 - k) + ')'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p.x, p.y, 4 + k * 16, 0, 6.283); ctx.stroke(); }
       // centre: the anniversary heart
-      const c = pts.center, full = lit >= N, pulse = 1 + .08 * Math.sin(tt * 2.4);
-      glow(c.x, c.y, full ? 70 : 40, full ? 'rgba(255,145,183,A)' : 'rgba(255,255,255,A)', full ? .6 : .12);
+      const c = pts.center, full = lit >= N, pulse = 1 + .08 * Math.sin(tt * 2.4), left = N - lit + 1;
+      glow(full ? S_PINK : S_WHITE, c.x, c.y, full ? 70 : 40, full ? .6 : .12);
       ctx.save(); ctx.translate(c.x, c.y); ctx.scale(pulse, pulse); ctx.fillStyle = full ? '#ff91b7' : 'rgba(255,255,255,.18)'; drawHeart(ctx, 0, -11, 22); ctx.restore();
-      ctx.fillStyle = full ? '#ffe3a8' : 'rgba(255,255,255,.4)'; ctx.font = '600 11px "DM Sans",sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(full ? 'ONE YEAR' : (N - lit) + ' TO GO', c.x, c.y + 28);
+      ctx.fillStyle = full ? '#ffe3a8' : 'rgba(255,255,255,.45)'; ctx.font = '700 11px "DM Sans",sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(full ? 'ONE YEAR' : left + (left === 1 ? ' DAY' : ' DAYS') + ' TO GO', c.x, c.y + 28);
     }
     function loop(now) {
       if (revealed && shown < lit) { const k = Math.min(1, (now - t0) / 2600); shown = Math.floor((1 - Math.pow(1 - k, 3)) * lit); }
@@ -404,19 +390,21 @@
     }
     new IntersectionObserver(es => {
       visible = es[0].isIntersecting;
-      if (visible) { if (!revealed && !reduced) { revealed = true; shown = 0; t0 = performance.now(); } cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
+      cancelAnimationFrame(raf);
+      if (visible) { if (!revealed && !reduced) { revealed = true; shown = 0; t0 = performance.now(); } raf = requestAnimationFrame(loop); }
     }, { threshold: .15 }).observe(cv);
     function pick(e) {
-      const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-      let best = -1, bd = 18 * 18;
+      const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, reach = e.pointerType === 'touch' ? 22 : 16;
+      let best = -1, bd = reach * reach;
       pts.forEach((p, i) => { const d = (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y); if (d < bd) { bd = d; best = i; } });
       const c = pts.center, dc = (c.x - x) * (c.x - x) + (c.y - y) * (c.y - y);
-      if (dc < 22 * 22) best = 'c';
+      if (dc < 24 * 24) best = 'c';
       return { best, x, y };
     }
+    function hideTip() { tip.classList.remove('show'); hover = -1; }
     function showTip(e) {
       const h = pick(e); hover = typeof h.best === 'number' ? h.best : -1;
-      if (h.best === -1) { tip.classList.remove('show'); return; }
+      if (h.best === -1) { if (e.pointerType !== 'touch') hideTip(); return; }
       let title, body;
       if (h.best === 'c') { title = fmt(yEnd); body = lit >= N ? 'One whole year. Every star is ours. 💍' : 'The heart in the middle lights up on our anniversary.'; }
       else {
@@ -425,13 +413,18 @@
         if (h.best === lit - 1) body += ' · that’s today ✨';
       }
       tip.innerHTML = ''; const b = document.createElement('b'); b.textContent = title; tip.appendChild(b); tip.appendChild(document.createTextNode(body));
-      tip.style.left = h.x + 'px'; tip.style.top = h.y + 'px'; tip.classList.add('show');
+      // keep the bubble on screen near the edges of a phone
+      const half = Math.min(110, W / 2 - 4); tip.style.maxWidth = (half * 2) + 'px';
+      tip.style.left = Math.max(half, Math.min(W - half, h.x)) + 'px'; tip.style.top = h.y + 'px'; tip.classList.add('show');
+      clearTimeout(tipTimer); if (e.pointerType === 'touch') tipTimer = setTimeout(hideTip, 3200);
       if (!visible) draw(performance.now());
     }
-    cv.addEventListener('pointermove', showTip); cv.addEventListener('pointerdown', showTip);
-    cv.addEventListener('pointerleave', () => { tip.classList.remove('show'); hover = -1; });
-    cv.addEventListener('click', e => { const h = pick(e); if (h.best === 'c' && lit >= N) fireworks(3); else if (typeof h.best === 'number' && h.best >= 0 && pts[h.best].sp && h.best < lit) confetti(30, { x: e.clientX, y: e.clientY, burst: true, hearts: true }); });
+    cv.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') showTip(e); });
+    cv.addEventListener('pointerdown', showTip);
+    cv.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') hideTip(); });
+    cv.addEventListener('click', e => { const h = pick(e); if (h.best === 'c' && lit >= N) fireworks(3); else if (typeof h.best === 'number' && h.best >= 0 && pts[h.best].sp && h.best < lit) { confetti(30, { x: e.clientX, y: e.clientY, burst: true, hearts: true }); buzz(15); } });
     addEventListener('resize', size); size();
+    return { refresh() { const w = W; W = 0; pts = []; wrap.clientWidth ? size() : (W = w); } };
   })();
 
   /* ---------------- milestones / capsules ---------------- */
@@ -461,8 +454,13 @@
       card.appendChild(content); grid.appendChild(card);
     });
   }
-  function updateStory() {
-    const days = daysTogether(), current = Math.floor(days / 100) * 100, next = current + 100, cycle = days - current, chapter = Math.floor(days / 100) + 1;
+  let storyDay = -1;
+  function updateStory(force) {
+    const daysNow = daysTogether();
+    if (daysNow === storyDay && !force) return;
+    if (storyDay !== -1 && daysNow !== storyDay && typeof starsApi !== 'undefined') starsApi.refresh();
+    storyDay = daysNow;
+    const days = daysNow, current = Math.floor(days / 100) * 100, next = current + 100, cycle = days - current, chapter = Math.floor(days / 100) + 1;
     const lastM = milestoneDays(days).pop() || 0, c = milestones[lastM] || fallback(lastM || 100);
     document.body.dataset.theme = String(((chapter - 1) % 4) + 1);
     $('#milestone-kicker').textContent = 'Chapter ' + roman(chapter) + ' · ' + (current >= 100 ? 'Unlocked' : 'The beginning');
@@ -493,12 +491,14 @@
     else { vw.hidden = true; pw.hidden = false; $('#capsule-photo').src = c.photo; $('#capsule-photo').alt = c.alt; }
     openModal($('#capsule-modal')); petals(22); if (c.special) fireworks(3);
   }
+  let celebrationQueued = false;
   function scheduleCelebration(current) {
-    if (current < 100) return; const seen = Number(store.get('krethisaMilestoneSeen', 0)); if (seen >= current) return;
+    if (current < 100 || celebrationQueued) return; const seen = Number(store.get('krethisaMilestoneSeen', 0)); if (seen >= current) return;
+    celebrationQueued = true;
     const c = milestones[current] || fallback(current);
     $('#celebration-icon').textContent = c.icon || '🎉';
     $('#celebration-title').textContent = current === 365 ? 'One whole year of us.' : current + ' days of us.'; $('#celebration-message').textContent = c.message;
-    const show = () => { openModal($('#celebration')); petals(42); if (current === 365) fireworks(5); store.set('krethisaMilestoneSeen', current); };
+    const show = () => { if ($('.modal.open')) { setTimeout(show, 4000); return; } openModal($('#celebration')); petals(42); buzz([40, 50, 40]); if (current === 365) fireworks(5); store.set('krethisaMilestoneSeen', current); celebrationQueued = false; };
     if (gate.classList.contains('gone')) setTimeout(show, 1500); else { const iv = setInterval(() => { if (gate.classList.contains('gone')) { clearInterval(iv); setTimeout(show, 1800); } }, 400); }
   }
   $('#again').addEventListener('click', () => { petals(55); confetti(90, { hearts: true }); });
@@ -560,7 +560,9 @@
   let tlActive = false, tlDist = 0;
   function sizeTimeline() {
     tlActive = innerWidth > 860 && !reduced;
-    if (!tlActive) { tlSec.style.height = ''; tlTrack.style.transform = ''; tlCards().forEach(c => c.style.transform = ''); return; }
+    tlSec.classList.toggle('tl-static', !tlActive);
+    $('.tl-hint').textContent = tlActive ? 'Keep scrolling. The year walks by on its own.' : 'Swipe through our year →';
+    if (!tlActive) { tlSec.style.height = ''; tlTrack.style.transform = ''; tlCards().forEach(c => c.style.transform = ''); swipeProgress(); return; }
     tlDist = Math.max(0, tlTrack.scrollWidth - innerWidth);
     tlSec.style.height = (innerHeight + tlDist) + 'px'; timelineScroll();
   }
@@ -572,7 +574,9 @@
     $('#tl-progress').style.setProperty('--tp', (p * 100) + '%'); $('#tl-progress').style.width = (p * 100) + '%';
     if (r.top < innerHeight && r.bottom > 0) tlCards().forEach(c => { const b = c.getBoundingClientRect(), dx = (b.left + b.width / 2 - innerWidth / 2) / innerWidth; c.style.transform = 'rotateY(' + (-dx * 28).toFixed(2) + 'deg) translateZ(' + (-Math.abs(dx) * 120).toFixed(1) + 'px)'; });
   }
-  addEventListener('resize', sizeTimeline); addEventListener('load', sizeTimeline); sizeTimeline();
+  function swipeProgress() { if (tlActive) return; const max = tlTrack.scrollWidth - tlTrack.clientWidth; $('#tl-progress').style.width = (max > 0 ? tlTrack.scrollLeft / max * 100 : 0) + '%'; }
+  tlTrack.addEventListener('scroll', () => requestAnimationFrame(swipeProgress), { passive: true });
+  let tlW = 0; addEventListener('resize', () => { if (innerWidth !== tlW) { tlW = innerWidth; sizeTimeline(); } }); addEventListener('load', sizeTimeline); tlW = innerWidth; sizeTimeline();
 
   /* ---------------- videos in phone frames ---------------- */
   let musicWasOn = false;
@@ -592,7 +596,7 @@
     const candles = $$('.candle'), wish = $('#wish');
     const wishes = ['Wish made. I hope every bit of it comes true, and if it needs help, I’m right here.', 'Shh, don’t tell me the wish. Just know I’m already working on it.', 'Every candle out. Every wish counted. Happy birthday, my love.'];
     function check() { if (candles.every(c => c.classList.contains('out'))) { wish.textContent = wishes[(Math.random() * wishes.length) | 0]; confetti(140, { hearts: true }); petals(20); stopMic(); } }
-    candles.forEach(c => c.addEventListener('click', () => { if (!c.classList.contains('out')) { c.classList.add('out'); check(); } }));
+    candles.forEach(c => c.addEventListener('click', () => { if (!c.classList.contains('out')) { c.classList.add('out'); buzz(12); check(); } }));
     $('#relight').addEventListener('click', () => { candles.forEach(c => c.classList.remove('out')); wish.textContent = ''; });
     let stream = null, actx = null, rafM = 0;
     function stopMic() { cancelAnimationFrame(rafM); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; if (actx) actx.close(); actx = null; $('#cake-zone').classList.remove('mic-on'); $('#mic-btn').textContent = '🎤 Blow with the mic'; }
@@ -609,7 +613,7 @@
           an.getByteTimeDomainData(data); let sum = 0; for (let i = 0; i < data.length; i++) { const v = (data[i] - 128) / 128; sum += v * v; }
           const rms = Math.sqrt(sum / data.length); $('#mic-level').style.width = Math.min(100, rms * 400) + '%';
           if (rms > .14) loud++; else loud = Math.max(0, loud - 1);
-          if (loud > 6 && t - lastBlow > 180) { const lit = candles.filter(c => !c.classList.contains('out')); if (lit.length) { lit[(Math.random() * lit.length) | 0].classList.add('out'); lastBlow = t; check(); } }
+          if (loud > 6 && t - lastBlow > 180) { const lit = candles.filter(c => !c.classList.contains('out')); if (lit.length) { lit[(Math.random() * lit.length) | 0].classList.add('out'); lastBlow = t; buzz(12); check(); } }
           if (stream) rafM = requestAnimationFrame(listen);
         })(0);
       } catch (e) { stopMic(); toast('No mic? No problem. Tap the flames instead 🕯️'); }
@@ -627,7 +631,7 @@
       c.style.setProperty('--h', -(40 + Math.random() * 45) + 'vh'); c.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg'); c.style.setProperty('--t', (2 + Math.random() * 1.2) + 's');
       c.style.animationDelay = (i * 40) + 'ms'; document.body.appendChild(c); setTimeout(() => c.remove(), 3800);
     }
-    confetti(150, { colors: GOLD }); toast('Congratulations, graduate! 🎓 So proud of you.');
+    confetti(150, { colors: GOLD }); buzz([30, 40, 30]); toast('Congratulations, graduate! 🎓 So proud of you.');
   });
   $('#open-diploma').addEventListener('click', () => { const d = $('#diploma'), open = d.classList.toggle('open'); $('#open-diploma').textContent = open ? '📜 Roll it back up' : '📜 Unroll your certificate'; if (open) { confetti(60, { colors: GOLD }); setTimeout(() => d.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); } });
 
@@ -676,7 +680,9 @@
     items.forEach(it => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'ring-card';
       b.dataset.img = 'assets/' + it[0] + '.webp'; b.dataset.caption = it[1];
-      const im = document.createElement('img'); im.src = 'assets/thumbs/' + it[0].split('/')[1] + '.webp'; im.alt = it[1]; im.loading = 'lazy'; im.draggable = false;
+      const thumb = 'assets/thumbs/' + it[0].split('/')[1] + '.webp';
+      const im = document.createElement('img'); im.src = thumb; im.alt = it[1]; im.loading = 'lazy'; im.draggable = false;
+      b.style.backgroundImage = 'url("' + thumb + '")'; // feeds the reflection
       b.appendChild(im); ring.appendChild(b);
     });
     const cards = $$('.ring-card', ring);
@@ -775,7 +781,7 @@
   function spawnHeart() {
     if (!active) return; const gold = Math.random() < .12, h = document.createElement('button'); h.type = 'button'; h.className = 'game-heart' + (gold ? ' gold' : ''); h.setAttribute('aria-label', 'Catch this heart');
     h.textContent = gold ? '💛' : ['💗', '💖', '🌸', '🎓', '🎂'][(Math.random() * 5) | 0]; h.style.left = (4 + Math.random() * 84) + '%'; h.style.top = (5 + Math.random() * 78) + '%';
-    h.addEventListener('click', e => { if (!active) return; score += gold ? 3 : 1; $('#game-score').textContent = score; const r = h.getBoundingClientRect(); confetti(gold ? 16 : 6, { x: r.left + r.width / 2, y: r.top + r.height / 2, burst: true, hearts: true, colors: gold ? GOLD : PALETTE }); h.remove(); });
+    h.addEventListener('click', e => { if (!active) return; score += gold ? 3 : 1; $('#game-score').textContent = score; buzz(gold ? 25 : 8); const r = h.getBoundingClientRect(); confetti(gold ? 16 : 6, { x: r.left + r.width / 2, y: r.top + r.height / 2, burst: true, hearts: true, colors: gold ? GOLD : PALETTE }); h.remove(); });
     gameArea.appendChild(h); setTimeout(() => h.remove(), 2100);
   }
   function endGame() { active = false; clearTimers(); gameArea.innerHTML = ''; gameBtn.textContent = 'Play again'; let msg = score + ' hearts caught—and somehow still fewer than the reasons you are loved. 💗'; if (score > best) { best = score; store.set('kBest', best); $('#game-best').textContent = best; msg = 'New best: ' + score + '! You are officially the champion of my heart. 🏆'; confetti(100, { hearts: true }); } $('#game-msg').textContent = msg; }
@@ -792,10 +798,16 @@
   function secret() { fireworks(4); confetti(120, { hearts: true }); petals(40); toast('You found the secret. I love you, Krethi ma 💗', 4200); }
   document.addEventListener('keydown', e => { if (e.key.length !== 1 || /input|textarea/i.test(e.target.tagName)) return; typed = (typed + e.key.toLowerCase()).slice(-12); if (typed.endsWith('krethi') || typed.endsWith('iloveyou')) { typed = ''; secret(); } });
   let taps = 0, tapT = 0; $('.logo').addEventListener('click', () => { const t = Date.now(); taps = t - tapT < 600 ? taps + 1 : 1; tapT = t; if (taps >= 5) { taps = 0; secret(); } });
-  $('.footer-secret').textContent = 'psst… type “krethi” anywhere, or tap the logo five times.';
+  (function installTip() {
+    const el = $('#footer-install'), ua = navigator.userAgent;
+    if (/android/i.test(ua)) el.textContent = '📱 Tip: tap ⋮ → “Add to Home screen” and this becomes your own little app.';
+    else if (!/iphone|ipad|ipod/i.test(ua)) el.hidden = true;
+  })();
+  $('.footer-secret').textContent ='psst… type “krethi” anywhere, or tap the logo five times.';
   const baseTitle = document.title;
   document.addEventListener('visibilitychange', () => { document.title = document.hidden ? 'Come back, Krethi ma 🥺' : 'There you are 💗'; if (!document.hidden) setTimeout(() => { document.title = baseTitle; }, 1800); });
 
-  updateStory(); setInterval(updateStory, 60000);
+  updateStory(); setInterval(updateStory, 30000);
+  window.__kReady = true;
   console.log('%cHi Krethi 💗', 'font:700 22px Georgia;color:#e95184', '\nIf you are reading the console, you are exactly as curious as I love you for being.\nEvery line of this page was written for you. — N');
 })();

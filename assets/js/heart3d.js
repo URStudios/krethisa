@@ -106,7 +106,7 @@ async function boot() {
   let shape = 0, last = performance.now();
   function setShape(i) { shape = (i + shapes.length) % shapes.length; label.textContent = shapes[shape].label; last = performance.now(); }
   document.getElementById('morph-next').addEventListener('click', e => { e.stopPropagation(); setShape(shape + 1); });
-  canvas.addEventListener('click', () => setShape(shape + 1));
+  canvas.addEventListener('click', () => { setShape(shape + 1); try { navigator.vibrate && navigator.vibrate(10); } catch (e) {} });
   setShape(0);
 
   function resize() {
@@ -116,12 +116,15 @@ async function boot() {
   }
   addEventListener('resize', resize); resize();
 
-  let visible = true;
-  new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) requestAnimationFrame(tick); }).observe(stage);
+  // exactly one render loop, paused while the hero is off screen or the tab is hidden (saves her battery)
+  let visible = true, running = false;
+  const wake = () => { if (!running && visible && !document.hidden) { running = true; requestAnimationFrame(tick); } };
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; wake(); }).observe(stage);
+  document.addEventListener('visibilitychange', wake);
 
   const clock = new THREE.Clock();
   function tick(now) {
-    if (!visible) return;
+    if (!visible || document.hidden) { running = false; return; }
     const t = clock.getElapsedTime();
     if (!reduced && now - last > 5200) setShape(shape + 1);
     const S = shapes[shape], tgt = S.pos, ease = reduced ? 1 : .055;
@@ -145,7 +148,7 @@ async function boot() {
     requestAnimationFrame(tick);
   }
   document.body.classList.add('webgl-on');
-  requestAnimationFrame(tick);
+  wake();
 }
 
 boot().catch(err => { console.info('3D heart fell back to the simple heart:', err && err.message); });

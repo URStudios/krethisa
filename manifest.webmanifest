@@ -1,0 +1,15 @@
+{
+  "name": "For Krethisa, Always",
+  "short_name": "Krethisa",
+  "description": "Our little universe — every day of us, in one place.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#140918",
+  "theme_color": "#140918",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
