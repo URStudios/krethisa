@@ -52,6 +52,8 @@
   const IS_BIRTHDAY = isMD(today, 9, 16);
   const IS_ANNIV = isMD(today, 0, 14) && today.getFullYear() > 2026;
   const IS_GRAD_ANNIV = isMD(today, 10, 19) && today.getFullYear() > 2026;
+  const IS_HIS_DAY = isMD(today, 11, 31); // Naveesen's birthday, and the last day of the year
+  const IS_NEW_YEAR = isMD(today, 0, 1);
   const ANNIV_WEEK = (() => { const y = yearsDone(); if (!y) return false; return NOW() - anniversary(y) < 7 * DAY; })();
   if (IS_BIRTHDAY) document.body.classList.add('is-birthday');
   if (IS_ANNIV) document.body.classList.add('is-anniversary');
@@ -161,9 +163,9 @@
   const greeting = hour < 5 ? 'Still awake, my princess?' : hour < 12 ? 'Good morning, my princess' : hour < 17 ? 'Good afternoon, my princess' : hour < 21 ? 'Good evening, my princess' : 'Good night, my princess';
   const dNow = daysTogether();
   const yDone = yearsDone();
-  $('#gate-hello').textContent = IS_BIRTHDAY ? 'Happy birthday, Krethisa 🎂' : IS_ANNIV ? 'Happy anniversary, my love 💍' : IS_GRAD_ANNIV ? 'Happy graduation anniversary 🎓' : greeting;
+  $('#gate-hello').textContent = IS_BIRTHDAY ? 'Happy birthday, Krethisa 🎂' : IS_ANNIV ? 'Happy anniversary, my love 💍' : IS_GRAD_ANNIV ? 'Happy graduation anniversary 🎓' : IS_HIS_DAY ? 'It’s my birthday, and you’re here ♡' : IS_NEW_YEAR ? 'Happy new year, my love ✨' : greeting;
   $('#gate-sub').textContent = 'Day ' + dNow + ' of us · a letter is waiting';
-  $('#env-letter').textContent = IS_BIRTHDAY ? 'Happy birthday ♡' : IS_ANNIV ? 'One year ♡' : 'For Krethisa ♡';
+  $('#env-letter').textContent = IS_BIRTHDAY ? 'Happy birthday ♡' : IS_ANNIV ? 'One year ♡' : IS_HIS_DAY ? 'Save me cake ♡' : 'For Krethisa ♡';
   $('#logo-day').textContent = 'DAY ' + dNow;
   $('#fs-days').textContent = dNow;
   $('#hero-eyebrow').textContent = 'Our story · Since 14 January 2026';
@@ -176,15 +178,20 @@
   (function ribbonText() {
     const nextA = anniversary(yDone + 1), toA = Math.ceil((midnight(nextA) - midnight(NOW())) / DAY);
     const nb = nextBirthday(), toB = Math.ceil((nb - midnight(NOW())) / DAY);
+    const nh = nextHisDay(), toH = Math.round((nh - midnight(NOW())) / DAY), days = n => n + (n === 1 ? ' day' : ' days');
     let icon = '✨', text = '';
     if (IS_BIRTHDAY) { icon = '🎂'; text = 'Happy birthday, Krethisa! Scroll to your cake and make a wish.'; }
     else if (IS_ANNIV) { icon = '💍'; text = 'Happy ' + (yDone === 1 ? 'first' : words(yDone)) + ' anniversary, my love.'; }
     else if (IS_GRAD_ANNIV) { icon = '🎓'; text = 'One year ago today, you graduated. Still so proud.'; }
+    else if (IS_HIS_DAY) { icon = '🕯️'; text = 'It’s my birthday. Come and light my candle.'; }
+    else if (IS_NEW_YEAR) { icon = '🎆'; text = 'Happy new year, my love. ' + days(toA) + ' until we turn ' + words(yDone + 1) + '.'; }
+    else if (toH <= 14) { icon = '🕯️'; text = days(toH) + ' until my birthday, ' + days(toA) + ' until ' + (yDone === 0 ? 'one year of us' : words(yDone + 1) + ' years of us'); }
     else if (toA <= 60) { text = toA + (toA === 1 ? ' day' : ' days') + ' until our ' + (yDone === 0 ? 'first anniversary' : words(yDone + 1) + '-year anniversary'); }
     else if (toB <= 30) { icon = '🎂'; text = toB + ' days until your birthday'; }
     else { icon = '💗'; text = 'Day ' + dNow + ' of choosing you'; }
     $('#ribbon-icon').textContent = icon; $('#ribbon-text').textContent = text;
   })();
+  function nextHisDay() { return new Date(NOW().getFullYear(), 11, 31); }
   function nextBirthday() { const n = midnight(NOW()); let b = new Date(n.getFullYear(), 9, 16); if (b < n) b = new Date(n.getFullYear() + 1, 9, 16); return b; }
 
   /* ---------------- gate (envelope intro) ---------------- */
@@ -208,6 +215,8 @@
     if (IS_BIRTHDAY) { confetti(160, { hearts: true }); toast('Happy birthday, my love 🎂'); }
     else if (IS_ANNIV || ANNIV_WEEK) { fireworks(6); }
     else if (IS_GRAD_ANNIV) confetti(140, { colors: GOLD });
+    else if (IS_HIS_DAY) { fireworks(5); toast('Best birthday already. You opened this 🕯️', 4200); }
+    else if (IS_NEW_YEAR) fireworks(6);
   }
 
   /* ---------------- scroll thread + ribbon autohide ---------------- */
@@ -268,7 +277,7 @@
   const revealObserver = new IntersectionObserver(entries => { entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('visible'); revealObserver.unobserve(entry.target); } }); }, { threshold: .08 });
   $$('.reveal').forEach(el => revealObserver.observe(el));
   const navLinks = $$('.links a,.mobile-nav a');
-  const navObserver = new IntersectionObserver(entries => { entries.forEach(entry => { if (entry.isIntersecting) navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + entry.target.id)); }); }, { rootMargin: '-40% 0px -50%' });
+  const navObserver = new IntersectionObserver(entries => { entries.forEach(entry => { if (entry.isIntersecting) navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + (entry.target.id === 'ours' ? 'birthday' : entry.target.id))); }); }, { rootMargin: '-40% 0px -50%' });
   $$('main section[id]').forEach(s => navObserver.observe(s));
 
   /* ---------------- one-year countdown + bar ---------------- */
@@ -311,6 +320,7 @@
     function special(d, off) {
       if (fixed[key(d)]) return fixed[key(d)];
       if (isMD(d, 9, 16)) return 'Her birthday 🎂';
+      if (isMD(d, 11, 31)) return 'My birthday 🕯️';
       if (isMD(d, 10, 19)) return d.getFullYear() === 2026 ? 'She graduated 🎓' : 'Graduation anniversary 🎓';
       if (off > 0 && off % 100 === 0) return off + ' days of us 💗';
       return null;
@@ -432,7 +442,7 @@
     100: { icon: '🌱', title: 'Our first little forever.', card: 'The first hundred days taught me how quickly a person can become part of every ordinary thought.', message: 'One hundred days ago, this story was still learning its shape. Since then, your name has found its way into my mornings, my random smiles, and the quiet parts of every day. Thank you for our first hundred, Krethi ma.', photo: 'assets/photos/02-car-grey.webp', alt: 'Krethisa and Naveesen together' },
     200: { icon: '💗', title: 'Two hundred days of choosing you.', card: 'Two hundred days, so many tiny memories, and somehow I still feel lucky every time your name appears.', message: 'Two hundred mornings, two hundred little chances to choose you, and a whole future still waiting. I love the story we are building: not only the beautiful pictures, but the patience, the honesty, the ordinary days, and every version of you inside them.', photo: 'assets/photos/04-her-flowers.webp', alt: 'Krethisa smiling with flowers' },
     300: { icon: '✨', title: 'Three hundred days, still my favourite.', card: 'A birthday, a graduation on the way, and a reel I made of your little moments. Press play inside.', message: 'Three hundred days and somehow you still surprise my heart. On our three-hundredth day I put your little moments into one reel: the sleepy ones, the giggly ones, the ones you didn’t know I kept. This is what my phone gallery looks like: mostly you.', video: 'assets/video/day-300-reel.mp4', poster: 'assets/video/day-300-poster.webp' },
-    365: { icon: '💍', title: 'One whole year of us.', card: 'The most special capsule on this page. It opens on 14 January 2027, the day our first year is complete.', message: 'Three hundred and sixty-five days. One birthday, one graduation, hundreds of car rides, and a whole sky of stars, every one of them lit. Krethisa, thank you for the most beautiful year of my life. I would choose you again on day one, and I will keep choosing you on every day after. Happy anniversary, my love. Here’s to year two.', photo: 'assets/photos/19-birthday-night-us.webp', alt: 'Krethisa and Naveesen smiling together at night', special: true },
+    365: { icon: '💍', title: 'One whole year of us.', card: 'The most special capsule on this page. It opens on 14 January 2027, the day our first year is complete.', message: 'Three hundred and sixty-five days. Two birthdays, one graduation, hundreds of car rides, and a whole sky of stars, every one of them lit. Krethisa, thank you for the most beautiful year of my life. I would choose you again on day one, and I will keep choosing you on every day after. Happy anniversary, my love. Here’s to year two.', photo: 'assets/photos/19-birthday-night-us.webp', alt: 'Krethisa and Naveesen smiling together at night', special: true },
     400: { icon: '🌙', title: 'Four hundred sunsets closer.', card: 'Another hundred days of learning, laughing, and building a softer place together.', message: 'Four hundred days of your voice, your courage, your softness, and the wonderful way you make ordinary life feel worth recording.', photo: 'assets/photos/10-cinema-us.webp', alt: 'Krethisa and Naveesen at the cinema' },
     500: { icon: '🌸', title: 'Five hundred days of us.', card: 'Half a thousand days, and I would still walk into the beginning just to meet you again.', message: 'Five hundred days is a big number made from very small things: messages, glances, patience, laughter, and choosing each other again.', photo: 'assets/photos/13-close-smiles.webp', alt: 'Krethisa and Naveesen smiling' }
   };
@@ -537,7 +547,8 @@
     { d: '15 Nov 2026', t: 'Rain on the windows', p: 'A rainy car ride and that look.', img: 'assets/photos/21-car-rain-us.webp' },
     { d: '19 Nov 2026', t: 'She graduated', p: 'Royal blue, gold, and the proudest I have ever been.', img: 'assets/graduation/grad-cheer.webp', href: '#graduation' },
     { d: '12 Dec 2026', t: 'Pretty in pink', p: 'A garden wall, a pink dress, and a smile I can’t stop looking at.', img: 'assets/photos/22-pink-dress.webp' },
-    { d: '14 Jan 2027', t: 'One whole year', p: '', big: '365', future: true }
+    { d: '31 Dec 2026', t: 'My birthday', p: 'My first one with you, on the last night of the year.', big: '24', href: '#ours', future: new Date(2026, 11, 31) },
+    { d: '14 Jan 2027', t: 'One whole year', p: 'We made it, my love. Happy anniversary.', big: '365', future: anniversary(1) }
   ];
   (function buildTimeline() {
     const track = $('#tl-track');
@@ -551,7 +562,7 @@
       const dt = document.createElement('span'); dt.className = 'tl-date'; dt.textContent = j.d; body.appendChild(dt);
       const h = document.createElement('h4'); h.textContent = j.t; body.appendChild(h);
       const p = document.createElement('p');
-      if (j.future) { const left = Math.ceil((midnight(anniversary(1)) - midnight(NOW())) / DAY); p.textContent = left > 0 ? left + (left === 1 ? ' day' : ' days') + ' to go. I’m counting every one.' : 'We made it, my love. Happy anniversary.'; }
+      if (j.future) { const left = Math.round((j.future - midnight(NOW())) / DAY); p.textContent = left > 0 ? left + (left === 1 ? ' day' : ' days') + ' to go. I’m counting every one.' : j.p; }
       else p.textContent = j.p;
       body.appendChild(p); el.appendChild(body); track.appendChild(el);
     });
@@ -705,7 +716,7 @@
     puff.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); startPuff(); } });
     puff.addEventListener('keyup', stopPuff);
   })();
-  (function nextBday() { const nb = nextBirthday(), left = Math.round((nb - midnight(NOW())) / DAY); $('#next-bday').textContent = left === 0 ? '🎂 It’s today! Happy birthday, Krethisa!' : 'Next birthday in ' + left + ' days · ' + fmt(nb, { day: 'numeric', month: 'long', year: 'numeric' }); })();
+  (function nextBday() { const nb = nextBirthday(), left = Math.round((nb - midnight(NOW())) / DAY); $('#next-bday').textContent = left === 0 ? '🎂 ' + (nb.getFullYear() - 2002) + ' today! Happy birthday, Krethisa!' : 'You turn ' + (nb.getFullYear() - 2002) + ' in ' + left + (left === 1 ? ' day · ' : ' days · ') + fmt(nb, { day: 'numeric', month: 'long', year: 'numeric' }); })();
 
   /* ---------------- graduation: cap toss + diploma ---------------- */
   $('#toss-caps').addEventListener('click', e => {
@@ -805,13 +816,15 @@
     proud: ['🎓', 'Look at what you did', 'You did the hard thing. Not the easy version, the real one, with the deadlines, the tired eyes, and the moments you wanted to quit and didn’t. Whatever you just accomplished, take a second to actually feel it. Remember the blue gown and the steps. I am so, so proud of you.'],
     future: ['🧭', 'One step, then the next', 'You don’t have to have the next ten years figured out tonight. You only need the next small step, and you never have to take it alone. Whatever direction you choose, I’m walking it with you.'],
     birthday: ['🎂', 'Happy birthday, my love', 'Today the world celebrates the day it got you, and I celebrate the fact that I get to love you. Eat the cake, take the photos, let people spoil you, and don’t answer a single work message. Every wish you make today, I’m quietly on it.'],
+    hisday: ['🕯️', 'My birthday wish', 'Everyone keeps asking what I want this year, and I keep smiling, because I already have it. This is my first birthday with you. I want more of exactly this: your sleepy face, your voice, rainy car rides, and you getting the first slice of my cake, obviously. Thank you for being my favourite part of growing older.'],
     anniversary: ['💍', 'Happy anniversary, Krethi ma', 'One whole year. Three hundred and sixty-five days of you being the best part of mine. If I could go back to the very first day, I would do every single one again, just to end up right here with you. Here’s to year two, my love, and to every year after it.']
   };
   const unlocks = {
     birthday: () => { const n = midnight(NOW()), b = new Date(2027, 9, 16); return { open: n >= b || IS_BIRTHDAY, left: Math.round((nextBirthday() - n) / DAY), label: 'Sealed until 16 October 2027.' }; },
+    hisday: () => { const n = midnight(NOW()), b = new Date(2026, 11, 31); return { open: n >= b, left: Math.round((b - n) / DAY), label: 'Sealed until 31 December 2026.' }; },
     anniversary: () => { const n = midnight(NOW()), a = anniversary(1); return { open: n >= a, left: Math.round((a - n) / DAY), label: 'Sealed until 14 January 2027.' }; }
   };
-  $$('.open-card[data-unlock]').forEach(card => { const u = unlocks[card.dataset.unlock](); card.classList.toggle('sealed', !u.open); $('#seal-' + card.dataset.unlock).textContent = u.open ? 'Open it, it’s time ♡' : u.label + ' (' + u.left + ' days)'; });
+  $$('.open-card[data-unlock]').forEach(card => { const u = unlocks[card.dataset.unlock](); card.classList.toggle('sealed', !u.open); $('#seal-' + card.dataset.unlock).textContent = u.open ? 'Open it, it’s time ♡' : u.label + ' (' + u.left + (u.left === 1 ? ' day)' : ' days)'); });
   $$('.open-card').forEach(btn => btn.addEventListener('click', () => {
     let d = openMessages[btn.dataset.open];
     if (btn.dataset.unlock) { const u = unlocks[btn.dataset.unlock](); if (!u.open) d = ['🔒', 'Not yet, my love', 'This letter is sealed for ' + u.left + ' more day' + (u.left === 1 ? '' : 's') + '. I promise it will be worth the wait. (No peeking in the code either, I know you.)']; else confetti(60, { hearts: true }); }
@@ -879,7 +892,7 @@
   gameArea.addEventListener('click', e => { if (!active && e.target.closest('.game-start')) startGame(); });
 
   /* ---------------- surprise ---------------- */
-  const surprises = ['Breaking news: Naveesen just thought about his bby and smiled again.', 'You are doing better than the worried voice in your head is telling you.', 'Your smile has been promoted to favourite sight in the universe.', 'Plot twist: you were never too much. You were simply waiting for safer love.', 'Today’s award goes to Krethisa, for being brilliant, beautiful, and wonderfully herself.', 'You are someone’s favourite notification, favourite face, and favourite part of January.', 'Go drink some water, rest your shoulders, and remember that you do not have to earn softness.', 'The universe called. It said the girl reading this deserves a forehead kiss and a very good snack.', 'If I had to choose all over again, I would still look for the girl with your exact heart.', 'Reminder: you are a graduate. Act accordingly (dramatically, with a cap toss).', 'Fun fact: there are 365 stars on this page and you outshine every one of them.', 'Year two forecast: more hugs, more food, more of your laugh. 100% chance.', 'Your birthday was in October, but I will be celebrating you all year anyway.'];
+  const surprises = ['For 76 days every year, you are officially older than me. Please use this power kindly.', 'Breaking news: Naveesen just thought about his bby and smiled again.', 'You are doing better than the worried voice in your head is telling you.', 'Your smile has been promoted to favourite sight in the universe.', 'Plot twist: you were never too much. You were simply waiting for safer love.', 'Today’s award goes to Krethisa, for being brilliant, beautiful, and wonderfully herself.', 'You are someone’s favourite notification, favourite face, and favourite part of January.', 'Go drink some water, rest your shoulders, and remember that you do not have to earn softness.', 'The universe called. It said the girl reading this deserves a forehead kiss and a very good snack.', 'If I had to choose all over again, I would still look for the girl with your exact heart.', 'Reminder: you are a graduate. Act accordingly (dramatically, with a cap toss).', 'Fun fact: there are 365 stars on this page and you outshine every one of them.', 'Year two forecast: more hugs, more food, more of your laugh. 100% chance.', 'Your birthday was in October, but I will be celebrating you all year anyway.'];
   let last = -1;
   $('#surprise-btn').addEventListener('click', () => { let i; do { i = (Math.random() * surprises.length) | 0; } while (i === last); last = i; $('#surprise-out').textContent = surprises[i]; petals(18); });
 

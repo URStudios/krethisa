@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=8">
+  <link rel="stylesheet" href="assets/css/style.css?v=9">
   <noscript><style>.gate{display:none}body.locked{overflow:auto}</style></noscript>
 </head>
 <body data-theme="4">
@@ -194,7 +194,7 @@
         <div>
           <div class="reveal">
             <div class="kicker" style="color:#ffd9a0">The day the world got you</div>
-            <div class="bday-date"><strong>16</strong><span>October<br>Her birthday</span></div>
+            <div class="bday-date"><strong>16</strong><span>October<br>Since 2002</span></div>
             <h2 class="title" style="color:#fff8ef">Happy birthday, <em style="color:#ff91b7">my favourite person.</em></h2>
             <p class="copy" style="color:rgba(255,255,255,.65)">Flowers in your arms, the night lit around you, and that smile you gave the camera like you knew exactly how loved you were. I made this little edit so that day could replay whenever you want it to.</p>
           </div>
@@ -218,6 +218,61 @@
           </div>
           <p class="next-bday" id="next-bday"></p>
         </div>
+      </div>
+    </section>
+
+    <!-- ============ TWO BIRTHDAYS ============ -->
+    <section id="ours" class="section ours dark">
+      <div class="inner ours-head reveal">
+        <div class="kicker">16 October 2002 · 31 December 2002</div>
+        <h2 class="title">Two birthdays, <em>76 days apart.</em></h2>
+        <p class="copy">Before there was an us, there was a you, and a little later, a me. Scroll slowly. This is how we got here.</p>
+      </div>
+      <div class="tw" id="tw">
+        <div class="tw-pin" id="tw-pin">
+          <canvas class="tw-sky" id="tw-sky" role="img" aria-label="A night sky where two threads of light, one for Naveesen and one for Krethisa, start 76 days apart, meet, and draw a heart around a photo of them both"></canvas>
+          <div class="tw-hud" aria-hidden="true"><span class="his">Naveesen<b id="tw-his">0</b></span><span class="when" id="tw-date">16 Oct 2002</span><span class="her">Krethisa<b id="tw-her">0</b></span></div>
+          <ol class="tw-caps">
+            <li><small>Wednesday, 16 October 2002</small><h3>The sky got a new star. <em>You.</em></h3><p>Libra, under a moon that was getting brighter every night. It knew.</p></li>
+            <li><small>Tuesday, 31 December 2002</small><h3>76 days later, <em>I showed up.</em></h3><p>Capricorn, on the very last day of the year. You got here first, and I've been catching up to you ever since.</p></li>
+            <li><small>All the years in between</small><h3>Two threads, <em>not knowing yet.</em></h3><p id="tw-c3">Every single day of yours and mine was leading somewhere.</p></li>
+            <li><small>Wednesday, 14 January 2026</small><h3>Then our threads <em>found each other.</em></h3><p>We were both 23. It was a Wednesday, just like the day you were born.</p></li>
+            <li><small>And since then</small><h3><span id="tw-c5">One thread.</span> <em>One us.</em></h3><p>Now we finally get to do birthdays together. Tap the heart, it knows you.</p></li>
+          </ol>
+        </div>
+      </div>
+      <div class="inner ours-now">
+        <div class="ours-now-head reveal">
+          <div class="kicker">Our birthdays, with each other</div>
+          <h2 class="title" id="bd-title">One down, <em>one to go.</em></h2>
+          <p class="copy" id="bd-ages">For 76 days every year, you are officially older than me.</p>
+        </div>
+        <div class="bd-cards">
+          <article class="bd-card hers reveal">
+            <div class="bd-photo"><img src="assets/photos/19-birthday-night-us.webp" alt="Krethisa and Naveesen smiling together on the night of her birthday" loading="lazy"><span class="bd-stamp" id="bd-her-stamp">Celebrated ♡</span></div>
+            <div class="bd-body"><small id="bd-her-date">16 October 2026</small><h3 id="bd-her-title">Your first birthday with me</h3><p id="bd-her-text">You turned 24, and I got to be there.</p></div>
+          </article>
+          <article class="bd-card mine reveal" id="bd-mine">
+            <div class="bd-ring"><svg id="bd-beads" viewBox="0 0 200 200" aria-hidden="true"></svg><div><strong id="bd-left">24</strong><span id="bd-unit"></span></div><span class="bd-stamp" id="bd-his-stamp" hidden>Celebrated ♡</span></div>
+            <div class="bd-body"><small id="bd-his-date">31 December 2026</small><h3 id="bd-his-title">My first birthday with you</h3><p id="bd-his-text">I turn 24 on the last day of the year.</p><b class="bd-clock" id="bd-clock"></b><p class="bd-lit" id="bd-lit"></p></div>
+          </article>
+        </div>
+        <div class="cl reveal" id="cl">
+          <div class="cl-scene" id="cl-scene">
+            <svg class="cl-arc" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"><path d="M218 62 C 190 6, 110 6, 82 62"/></svg>
+            <div class="cl-candle" id="cl-mine"><i class="cl-wick"><span class="flame"></span></i><b></b><small>Naveesen</small></div>
+            <span class="cl-heart" aria-hidden="true">💗</span>
+            <div class="cl-candle yours" id="cl-yours"><i class="cl-wick"><span class="flame"></span></i><b></b><small>Krethisa</small></div>
+            <button type="button" class="cl-flame" id="cl-flame" aria-label="Your flame. Drag it to my candle, or press to send it across"><span class="flame"></span></button>
+          </div>
+          <div class="cl-copy">
+            <h3>Light mine <em>with yours</em></h3>
+            <p id="cl-text">Your candle has been glowing since October. Mine is still waiting for you. Drag your flame across to it.</p>
+            <p class="wish" id="cl-say" aria-live="polite"></p>
+            <div class="cl-actions"><button class="small-btn" type="button" id="cl-share">🕯️ Share your flame</button><button class="primary" type="button" id="cl-wish" hidden>Send me a wish 💌</button></div>
+          </div>
+        </div>
+        <p class="bd-half reveal" id="bd-half"></p>
       </div>
     </section>
 
@@ -389,6 +444,7 @@
           <button class="open-card" type="button" data-open="loved"><span>💗</span><strong>Open when you feel loved</strong><small>Good. Stay right there.</small></button>
           <button class="open-card new" type="button" data-open="proud"><span>🎓</span><strong>Open when you've done something big</strong><small>Like, say, graduating.</small></button>
           <button class="open-card new" type="button" data-open="future"><span>🧭</span><strong>Open when the future feels huge</strong><small>We'll take it one step at a time.</small></button>
+          <button class="open-card new wide" type="button" data-open="hisday" data-unlock="hisday"><span>🕯️</span><strong>Open on my birthday</strong><small id="seal-hisday">Sealed until 31 December.</small></button>
           <button class="open-card new" type="button" data-open="birthday" data-unlock="birthday"><span>🎂</span><strong>Open on your birthday</strong><small id="seal-birthday">Sealed until 16 October.</small></button>
           <button class="open-card new" type="button" data-open="anniversary" data-unlock="anniversary"><span>💍</span><strong>Open on our anniversary</strong><small id="seal-anniversary">Sealed until 14 January.</small></button>
         </div>
@@ -488,8 +544,9 @@
     <div class="modal-card lightbox-card"><button class="close" type="button" data-close aria-label="Close">×</button><span class="lb-count" id="lb-count"></span><button class="lb-nav lb-prev" type="button" id="lb-prev" aria-label="Previous photo">‹</button><button class="lb-nav lb-next" type="button" id="lb-next" aria-label="Next photo">›</button><img id="lightbox-img" src="assets/photos/03-sunlit-us.webp" alt=""><p id="lightbox-caption"></p></div>
   </div>
 
-  <script src="assets/js/main.js?v=7"></script>
-  <script src="assets/js/moments.js?v=2"></script>
+  <script src="assets/js/main.js?v=8"></script>
+  <script src="assets/js/moments.js?v=3"></script>
+  <script src="assets/js/birthdays.js?v=1"></script>
   <script>
     (function(){var g=document.getElementById('gate');function free(){g.classList.add('gone');document.body.classList.remove('locked')}
     if(!window.__kReady){g.addEventListener('click',free);setTimeout(function(){if(!window.__kReady)free()},6000)}})();

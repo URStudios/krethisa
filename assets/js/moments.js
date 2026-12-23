@@ -54,6 +54,10 @@
   const finale = years >= 1
     ? { kind: 'end', k: 'Naveesen × Krethisa', t: years === 1 ? 'One whole year. We made it.' : K.words(years) + ' whole years of us.', s: 'I would choose you again on day one, and on every day after it.', cta: ['Light up the sky 🎆', sky], more: ['Read my letter', go('#letter')] }
     : { kind: 'end', k: 'And next', t: toAnniv + (toAnniv === 1 ? ' day' : ' days') + ' until one whole year.', s: 'I would choose you again on day one, and on every day after it.', cta: ['Light up the sky 🎆', sky], more: ['Read my letter', go('#letter')] };
+  const toMine = Math.round((new Date(2026, 11, 31) - K.midnight(NOW())) / DAY); // my first birthday with her
+  const hisDay = toMine > 0
+    ? { kind: 'num', n: toMine, k: '31 December', t: toMine === 1 ? 'day until mine' : 'days until mine', s: 'My first birthday with you. I have never looked forward to one this much.' }
+    : { img: P('03-sunlit-us'), k: '31 December', t: toMine === 0 ? 'And today, it’s my turn.' : 'And then it was my turn.', s: 'My first birthday with you.' };
   const sets = {
     year: { name: 'Our year', av: '14-hill-road-us', slides: [
       { img: P('14-hill-road-us'), k: 'For Krethisa', t: 'Our year, one tap at a time.', s: 'Tap to move. Hold to stay in a moment.' },
@@ -68,10 +72,12 @@
       { img: G('grad-cap'), k: '19 November', t: 'You did it, graduate.', s: 'I have never been prouder of anyone.' },
       { img: P('22-pink-dress'), k: '12 December', t: 'You wore pink, and I forgot how to talk.' },
       finale ] },
-    birthday: { name: 'Your birthday', av: '18-birthday-her', slides: [
+    birthday: { name: 'Our birthdays', av: '18-birthday-her', slides: [
+      { kind: 'moon', moon: moonAt(new Date(2002, 9, 16, 21)), k: '16 October 2002', t: 'The moon on the day you were born.', s: 'Getting brighter every single night. It knew.' },
       { img: P('17-birthday-eve'), k: '15 October', t: 'The night before your day.' },
       { img: P('18-birthday-her'), k: '16 October', t: 'The birthday girl, owning the whole room.' },
-      { img: P('19-birthday-night-us'), k: 'That night', t: 'Us, at the end of your day.' },
+      { img: P('19-birthday-night-us'), k: 'That night', t: 'Us, at the end of your day.', s: 'Your first birthday with me.' },
+      hisDay,
       { kind: 'end', k: 'There is still cake', t: 'Go and blow out your candles.', s: 'The wish still counts, any day of the year.', cta: ['Take me to my cake 🎂', go('#cake-zone')], more: ['Watch my birthday edit', go('#bday-phone')] } ] },
     grad: { name: 'Graduation', av: 'grad-cap', slides: [
       { img: G('grad-calling'), k: 'Incoming call', t: '“Graduation” is calling. You picked up.' },
@@ -114,7 +120,7 @@
     const s = cur.slides[idx], old = $('.st-slide.on', stageEl), d = el('div', 'st-slide is-' + (s.kind || 'photo')); cancelAnimationFrame(numRaf);
     if (s.img) { const back = el('div', 'st-blur'); back.style.backgroundImage = 'url("' + s.img + '")'; const im = el('img', 'st-img kb' + (idx % 3)); im.src = s.img; im.alt = s.t; im.draggable = false; d.append(back, im); }
     if (s.kind === 'duo') { const w = el('div', 'st-duo'); s.imgs.forEach((u, i) => { const f = el('span'); f.style.animationDelay = (i * 260) + 'ms'; const im = el('img'); im.src = u; im.alt = ''; f.appendChild(im); w.appendChild(f); }); d.appendChild(w); }
-    if (s.kind === 'moon') { const c = el('canvas', 'st-moon'); c.width = c.height = 480; drawMoon(c, moonThen); d.appendChild(c); }
+    if (s.kind === 'moon') { const c = el('canvas', 'st-moon'); c.width = c.height = 480; drawMoon(c, s.moon || moonThen); d.appendChild(c); }
     const copy = el('div', 'st-copy'); copy.appendChild(el('small', null, s.k));
     if (s.kind === 'num') { const n = el('b', 'st-num', reduced ? count(s.n) : '0'); copy.appendChild(n); if (!reduced) { const a = performance.now(); (function up(now) { const p = Math.min(1, Math.max(0, now - a) / 1500); n.textContent = count(Math.round((1 - Math.pow(1 - p, 4)) * s.n)); if (p < 1) numRaf = requestAnimationFrame(up); })(a); } }
     const h = el('h3'); words2(h, s.t, 180); copy.appendChild(h);
@@ -211,7 +217,10 @@
   $('.sheet-close', sh).addEventListener('click', closeSheet); sh.addEventListener('click', e => { if (e.target === sh) closeSheet(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
   (function pullDown() { const g = $('.sheet-grab', sh); let y = null, dy = 0; g.addEventListener('pointerdown', e => { y = e.clientY; dy = 0; sheetEl.classList.add('drag'); try { g.setPointerCapture(e.pointerId); } catch (x) {} }); g.addEventListener('pointermove', e => { if (y === null) return; dy = Math.max(0, e.clientY - y); sheetEl.style.transform = 'translateY(' + dy + 'px)'; }); const up = () => { if (y === null) return; y = null; sheetEl.classList.remove('drag'); if (dy > 90) closeSheet(); else sheetEl.style.transform = ''; }; g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up); })();
-  window.KMoments = { sheet, extras, openStories };
+  window.KMoments = { sheet, extras, openStories, moonAt, drawMoon };
+
+  /* ------------------------------------------------------------------ chapters she is not looking at go to sleep, which saves her battery */
+  (function sleep() { const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('asleep', !e.isIntersecting)), { rootMargin: '260px 0px' }); $$('main>section').forEach(s => io.observe(s)); })();
 
   /* ------------------------------------------------------------------ foil over today's photo */
   (function foil() {
