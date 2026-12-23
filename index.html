@@ -4,15 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#140918">
-  <meta name="description" content="A living love letter from Naveesen to Krethisa—her birthday, her graduation, 365 stars for 365 days, and a first year of us.">
+  <meta name="description" content="A living love letter from Naveesen to Krethisa: her birthday, her graduation, 365 stars for 365 days, and a first year of us.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="For every version of you, always.">
   <meta property="og:description" content="Krethisa × Naveesen · Since 14 January 2026 · Almost one whole year of us">
-  <meta property="og:image" content="https://urstudios.github.io/krethisa/assets/social/og.png">
+  <meta property="og:url" content="https://urstudios.github.io/krethisa/">
+  <meta property="og:image" content="https://urstudios.github.io/krethisa/assets/social/og.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="For every version of you, always.">
   <meta name="twitter:description" content="Krethisa × Naveesen · Since 14 January 2026 · Almost one whole year of us">
-  <meta name="twitter:image" content="https://urstudios.github.io/krethisa/assets/social/og.png">
+  <meta name="twitter:image" content="https://urstudios.github.io/krethisa/assets/social/og.jpg">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%97%3C/text%3E%3C/svg%3E">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
@@ -25,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=6">
+  <link rel="stylesheet" href="assets/css/style.css?v=7">
   <noscript><style>.gate{display:none}body.locked{overflow:auto}</style></noscript>
 </head>
 <body data-theme="4">
@@ -56,7 +60,7 @@
   <div class="ribbon hide" id="ribbon" aria-live="polite"><i id="ribbon-icon">✨</i><span id="ribbon-text"></span></div>
 
   <nav class="nav" aria-label="Love story navigation">
-    <a class="logo" href="#hero">Krethisa 🌸<small id="logo-day">DAY —</small></a>
+    <a class="logo" href="#hero">Krethisa 🌸<small id="logo-day"></small></a>
     <ul class="links">
       <li><a href="#counter">Our time</a></li><li><a href="#oneyear">One year</a></li>
       <li><a href="#journey">Our year</a></li><li><a href="#birthday">Birthday</a></li>
@@ -79,15 +83,16 @@
       <div class="hero-copy">
         <div class="eyebrow" id="hero-eyebrow">Our story · Since 14 January 2026</div>
         <h1 id="hero-title">Almost one whole year <em class="shine">of you.</em></h1>
-        <p id="hero-lede">Krethisa, this is our little universe—your birthday under the trees, your graduation in royal blue, three hundred and sixty-five stars for every day of us, and a love that keeps choosing you.</p>
-        <div class="hero-actions"><a class="primary magnetic" href="#oneyear">Count the days with me ↓</a><span class="whisper" id="hero-whisper">Made by Naveesen, with forever in mind.</span></div>
-        <div class="hero-chips">
-          <a class="chip" href="#birthday">🎂 16 Oct · Her day</a>
-          <a class="chip" href="#graduation">🎓 19 Nov · She did it</a>
-          <a class="chip" href="#reel300">🎞️ Day 300 reel</a>
-          <a class="chip" href="#stars">⭐ 365 stars</a>
+        <p id="hero-lede">Krethisa, this is our little universe: your birthday under the trees, your graduation in royal blue, a star for every single day of us, and a love that keeps choosing you.</p>
+        <div class="hero-actions"><button class="primary magnetic" type="button" data-story="year"><span aria-hidden="true">▶</span> Play our year</button><a class="ghost" href="#oneyear">Count the days ↓</a><span class="whisper" id="hero-whisper">Made by Naveesen, with forever in mind.</span></div>
+        <div class="rings" id="rings" aria-label="Our stories">
+          <button type="button" data-story="year"><i><img src="assets/thumbs/14-hill-road-us.webp" alt=""></i>Our year</button>
+          <button type="button" data-story="birthday"><i><img src="assets/thumbs/18-birthday-her.webp" alt=""></i>Birthday</button>
+          <button type="button" data-story="grad"><i><img src="assets/thumbs/grad-cap.webp" alt=""></i>Graduation</button>
+          <button type="button" data-story="us"><i><img src="assets/thumbs/16-matching-red.webp" alt=""></i>Us</button>
+          <button type="button" data-story="you"><i><img src="assets/thumbs/22-pink-dress.webp" alt=""></i>Just you</button>
         </div>
-        <div class="mobile-love-tip"><span>💗</span>Tap, swipe, double-tap—this little world loves back.</div>
+        <div class="mobile-love-tip"><span>💗</span>Tap, swipe, double tap. This little world loves back.</div>
       </div>
       <div class="stage" id="stage" aria-label="A glowing heart made of light, morphing between our initials and our days">
         <canvas id="heart3d" aria-hidden="true"></canvas>
@@ -146,8 +151,14 @@
           <canvas id="stars" role="img" aria-label="365 stars arranged in a heart. Every lit star is a day we have shared."></canvas>
           <div class="star-tip" id="star-tip"></div>
         </div>
-        <p class="stars-caption">365 stars, one for every day of our first year. The lit ones are already ours. Hover or tap any star.</p>
+        <p class="stars-caption">365 stars, one for every day of our first year. The lit ones are already ours. Tap any star to see its day.</p>
         <div class="stars-legend"><span><i style="background:#ffe9f2;box-shadow:0 0 8px #ff91b7"></i>A day we've had</span><span><i style="background:#f6ca82;box-shadow:0 0 8px #f6ca82"></i>A day I'll never forget</span><span><i style="background:rgba(255,255,255,.2)"></i>Still to come</span></div>
+
+        <div class="moons reveal" id="moons">
+          <figure><canvas id="moon-then" width="240" height="240" role="img" aria-label="The moon on our first night"></canvas><figcaption><b>Our first night</b><span id="moon-then-cap">14 January 2026</span></figcaption></figure>
+          <div class="moons-copy"><h3>The same moon, <em>all year.</em></h3><p id="moons-text">Wherever you are tonight, this is the one above both of us.</p></div>
+          <figure><canvas id="moon-now" width="240" height="240" role="img" aria-label="The moon tonight"></canvas><figcaption><b>Tonight</b><span id="moon-now-cap"></span></figcaption></figure>
+        </div>
       </div>
     </section>
 
@@ -199,9 +210,9 @@
             </div>
             <div class="cake-copy">
               <h3>Make a wish, birthday girl</h3>
-              <p>Blow into your microphone (really, try it), or tap each flame. Every wish you make on this page, I'm quietly working on behind the scenes.</p>
-              <div class="cake-actions"><button class="small-btn" type="button" id="mic-btn">🎤 Blow with the mic</button><button class="small-btn" type="button" id="relight">🕯️ Relight</button></div>
-              <div class="mic-meter"><span id="mic-level"></span></div>
+              <p>Tap the first button and blow at your phone like it's a real cake. If your phone is shy, hold the second one, or tap the flames. Every wish you make on this page, I'm quietly working on behind the scenes.</p>
+              <div class="cake-actions"><button class="small-btn" type="button" id="mic-btn">🎤 Blow for real</button><button class="small-btn" type="button" id="puff">🌬️ Hold to blow</button><button class="small-btn" type="button" id="relight" hidden>🕯️ Relight</button></div>
+              <div class="mic-meter" aria-hidden="true"><span id="mic-level"></span></div>
               <p class="wish" id="wish" aria-live="polite"></p>
             </div>
           </div>
@@ -226,7 +237,7 @@
             <figure class="gm-2" data-img="assets/graduation/grad-stairs.webp" data-caption="Walking up the steps into what’s next."><img src="assets/graduation/grad-stairs.webp" alt="Krethisa walking up stone steps in her graduation gown" loading="lazy"><figcaption>walking into what's next</figcaption></figure>
           </div>
         </div>
-        <p class="grad-quote">"Some people dream about the steps. <span>You climbed every single one</span>—and still looked back to smile."</p>
+        <p class="grad-quote">"Some people dream about the steps. <span>You climbed every single one</span>, and still looked back to smile."</p>
         <div class="bento">
           <button class="b1 sd-rise" type="button" data-img="assets/graduation/grad-bouquet.webp" data-caption="19 November · Flowers, a scroll, and the proudest smile."><img src="assets/graduation/grad-bouquet.webp" alt="Krethisa in her gown with a bouquet in front of the convocation hall" loading="lazy"><span>flowers & a scroll</span></button>
           <button class="b2 sd-rise" type="button" data-img="assets/graduation/grad-cheer.webp" data-caption="Scroll raised high. That's my girl."><img src="assets/graduation/grad-cheer.webp" alt="Krethisa raising her scroll in celebration on the lawn" loading="lazy"><span>scroll up!</span></button>
@@ -258,15 +269,15 @@
     <section id="today" class="section today">
       <div class="inner today-layout">
         <div class="daily-photo-wrap reveal">
-          <figure class="daily-photo tilt"><img id="daily-photo" src="assets/photos/08-her-city-lights.webp" alt="Krethisa smiling under city lights" loading="lazy"><span class="glare"></span></figure>
-          <div class="stamp"><strong id="today-day">25</strong><span id="today-month">August · Tuesday</span><em id="today-dayof">day — of us</em></div>
+          <figure class="daily-photo tilt"><img id="daily-photo" src="assets/photos/08-her-city-lights.webp" alt="Krethisa smiling under city lights" loading="lazy"><span class="glare"></span><canvas class="foil" id="foil" aria-hidden="true" hidden></canvas></figure>
+          <div class="stamp"><strong id="today-day">25</strong><span id="today-month">Today</span><em id="today-dayof"></em></div>
         </div>
         <div class="reveal">
           <div class="kicker">This part changes every day</div><h2 class="title">Something new, <em>just for today.</em></h2>
           <p class="copy" id="today-greet">A different memory, a different reason, and another reminder that you never have to wonder whether you are loved.</p>
           <article class="daily-card" aria-live="polite">
             <div class="daily-tag" id="daily-tag">Today's love note</div><div class="daily-icon" id="daily-icon">🌸</div>
-            <p class="daily-message" id="daily-message">Loading something beautiful for you…</p><p class="daily-from">— always, Naveesen</p>
+            <p class="daily-message" id="daily-message">Loading something beautiful for you…</p><p class="daily-from">Always, Naveesen</p>
             <div class="daily-actions"><button class="small-btn" id="another-note" type="button">Give me one more</button><span class="reason" id="daily-reason"></span></div>
           </article>
         </div>
@@ -277,18 +288,18 @@
     <section id="memories" class="section memories">
       <div class="inner">
         <div class="memory-head reveal">
-          <div><div class="kicker">Our story, in the moments I kept</div><h2 class="title">A scrapbook made of <em>us.</em></h2></div>
+          <div><div class="kicker">Our story, in the moments I kept</div><h2 class="title">A scrapbook <em>made of us.</em></h2></div>
           <p class="copy">Not every memory needs a perfect date to be real. Some are kept by the clothes, the light, the laugh, and the way I felt beside you.</p>
         </div>
         <article class="film reveal">
-          <div class="film-head"><div><span>17 May 2026 · A tiny film I kept</span><h3>City lights, car talks, and your face doing a hundred adorable things.</h3></div><p>Only the frames with you—the part that made the whole video worth keeping.</p></div>
+          <div class="film-head"><div><span>17 May 2026 · A tiny film I kept</span><h3>City lights, car talks, and your face doing a hundred adorable things.</h3></div><p>Only the frames with you, the part that made the whole video worth keeping.</p></div>
           <div class="film-strip" id="film-strip">
-            <button class="frame" type="button" data-img="assets/frames/frame-glance.webp?v=3" data-caption="That glance that always catches me."><img src="assets/frames/frame-glance.webp?v=3" alt="Krethisa turning a soft glance toward the camera in the car" loading="lazy"><span class="frame-label">the glance</span></button>
-            <button class="frame" type="button" data-img="assets/frames/frame-soft.webp?v=3" data-caption="Soft eyes, a quiet moment, my favourite girl."><img src="assets/frames/frame-soft.webp?v=3" alt="Krethisa looking softly toward the camera at night" loading="lazy"><span class="frame-label">soft eyes</span></button>
-            <button class="frame" type="button" data-img="assets/frames/frame-smirk.webp?v=3" data-caption="The little smirk I can never resist."><img src="assets/frames/frame-smirk.webp?v=3" alt="Krethisa giving a playful smirk in the car" loading="lazy"><span class="frame-label">that smirk</span></button>
-            <button class="frame" type="button" data-img="assets/frames/frame-glow.webp?v=3" data-caption="That playful look—completely, beautifully you."><img src="assets/frames/frame-glow.webp?v=3" alt="Krethisa giving the camera a playful look" loading="lazy"><span class="frame-label">the look</span></button>
             <button class="frame" type="button" data-img="assets/frames/frame-smile.webp?v=3" data-caption="The smile that changes the whole night."><img src="assets/frames/frame-smile.webp?v=3" alt="Krethisa smiling brightly in the car" loading="lazy"><span class="frame-label">your smile</span></button>
             <button class="frame" type="button" data-img="assets/frames/frame-laugh.webp?v=3" data-caption="The laugh that made this whole video worth keeping."><img src="assets/frames/frame-laugh.webp?v=3" alt="Krethisa laughing in a candid video moment" loading="lazy"><span class="frame-label">pure joy</span></button>
+            <button class="frame" type="button" data-img="assets/frames/frame-smirk.webp?v=3" data-caption="The little smirk I can never resist."><img src="assets/frames/frame-smirk.webp?v=3" alt="Krethisa giving a playful smirk in the car" loading="lazy"><span class="frame-label">that smirk</span></button>
+            <button class="frame" type="button" data-img="assets/frames/frame-glow.webp?v=3" data-caption="That playful look. Completely, beautifully you."><img src="assets/frames/frame-glow.webp?v=3" alt="Krethisa giving the camera a playful look" loading="lazy"><span class="frame-label">the look</span></button>
+            <button class="frame" type="button" data-img="assets/frames/frame-soft.webp?v=3" data-caption="Soft eyes, a quiet moment, my favourite girl."><img src="assets/frames/frame-soft.webp?v=3" alt="Krethisa looking softly toward the camera at night" loading="lazy"><span class="frame-label">soft eyes</span></button>
+            <button class="frame" type="button" data-img="assets/frames/frame-glance.webp?v=3" data-caption="That glance that always catches me."><img src="assets/frames/frame-glance.webp?v=3" alt="Krethisa turning a soft glance toward the camera in the car" loading="lazy"><span class="frame-label">the glance</span></button>
           </div>
           <div class="film-tools"><span>Swipe the reel. Tap any frame to hold the moment closer.</span><div class="film-buttons"><button type="button" id="film-prev" aria-label="Previous film frame">←</button><strong class="film-count" id="film-count">1 / 6</strong><button type="button" id="film-next" aria-label="Next film frame">→</button></div></div>
         </article>
@@ -312,7 +323,7 @@
         <div class="story">
           <article class="chapter reveal">
             <div class="chapter-copy"><div class="chapter-no">Chapter one</div><h3>Somewhere between a hello and every day.</h3><p>I started remembering the ordinary things: car rides, sleepy smiles, the way you look at the camera when you know I am already smiling behind it.</p></div>
-            <div class="photos">
+            <div class="photos" data-deck>
               <button class="memory-photo" type="button" data-img="assets/photos/02-car-grey.webp" data-caption="The kind of simple moment I could live inside."><img src="assets/photos/02-car-grey.webp" alt="Krethisa and Naveesen together in the car" loading="lazy"></button>
               <button class="memory-photo" type="button" data-img="assets/photos/05-casual-us.webp" data-caption="Us, being us. No occasion needed."><img src="assets/photos/05-casual-us.webp" alt="Krethisa and Naveesen sharing a casual smile" loading="lazy"></button>
               <button class="memory-photo" type="button" data-img="assets/photos/06-playful-car.webp" data-caption="The look that makes every car ride better."><img src="assets/photos/06-playful-car.webp" alt="Krethisa smiling playfully while Naveesen looks at her" loading="lazy"></button>
@@ -320,8 +331,8 @@
             </div>
           </article>
           <article class="chapter reveal">
-            <div class="chapter-copy"><div class="chapter-no">Chapter two</div><h3>Flowers, films, and nights that became ours.</h3><p>A bouquet in your hands, cinema light on our faces, city lights behind you—and me quietly thinking that I was looking at my favourite person.</p></div>
-            <div class="photos">
+            <div class="chapter-copy"><div class="chapter-no">Chapter two</div><h3>Flowers, films, and nights that became ours.</h3><p>A bouquet in your hands, cinema light on our faces, city lights behind you, and me quietly thinking that I was looking at my favourite person.</p></div>
+            <div class="photos" data-deck>
               <button class="memory-photo" type="button" data-img="assets/photos/04-her-flowers.webp" data-caption="Flowers for the girl who makes everything bloom."><img src="assets/photos/04-her-flowers.webp" alt="Krethisa holding a bouquet of roses" loading="lazy"></button>
               <button class="memory-photo" type="button" data-img="assets/photos/10-cinema-us.webp" data-caption="Movie night, but you were still my favourite thing to look at."><img src="assets/photos/10-cinema-us.webp" alt="Krethisa and Naveesen at the cinema" loading="lazy"></button>
               <button class="memory-photo" type="button" data-img="assets/photos/08-her-city-lights.webp" data-caption="City lights had competition that night."><img src="assets/photos/08-her-city-lights.webp" alt="Krethisa smiling under city lights" loading="lazy"></button>
@@ -330,7 +341,7 @@
           </article>
           <article class="chapter reveal">
             <div class="chapter-copy"><div class="chapter-no">Chapter three</div><h3>Still choosing you. Still amazed that I get to.</h3><p>More colour, more laughter, more versions of us. If this is only the beginning, then I cannot wait to see how beautiful the rest becomes.</p></div>
-            <div class="photos">
+            <div class="photos" data-deck>
               <button class="memory-photo" type="button" data-img="assets/photos/11-orange-us.webp" data-caption="Sunlight, orange, and two very happy faces."><img src="assets/photos/11-orange-us.webp" alt="Krethisa and Naveesen smiling in bright clothes" loading="lazy"></button>
               <button class="memory-photo" type="button" data-img="assets/photos/12-festive-car.webp" data-caption="Every colour looks like a celebration when it is on you."><img src="assets/photos/12-festive-car.webp" alt="Krethisa and Naveesen in a festive car selfie" loading="lazy"></button>
               <button class="memory-photo" type="button" data-img="assets/photos/13-close-smiles.webp" data-caption="Two smiles, one tiny universe."><img src="assets/photos/13-close-smiles.webp" alt="Krethisa and Naveesen smiling close together" loading="lazy"></button>
@@ -339,7 +350,7 @@
           </article>
           <article class="chapter reveal">
             <div class="chapter-copy"><div class="chapter-no">Chapter four · Right now</div><h3>Hill roads, matching red, and rainy windows.</h3><p>October gave us a hill road and a café on the same day, then matching red like we planned it (we did not). November brought rain on the car windows. December put you in pink and made me forget how to talk. Nearly a year in, and every new photo still becomes my new favourite.</p><span class="dates">3 Oct → 12 Dec 2026</span></div>
-            <div class="photos">
+            <div class="photos" data-deck>
               <button class="memory-photo" type="button" data-img="assets/photos/14-hill-road-us.webp" data-caption="3 October · A hill road, cool air, and you leaning into me."><img src="assets/photos/14-hill-road-us.webp" alt="Krethisa and Naveesen smiling on a green hill road" loading="lazy"></button>
               <button class="memory-photo" type="button" data-img="assets/photos/15-cafe-us.webp" data-caption="3 October · The café that same afternoon, and that pose."><img src="assets/photos/15-cafe-us.webp" alt="Krethisa posing playfully beside Naveesen in a café" loading="lazy"></button>
               <button class="memory-photo" type="button" data-img="assets/photos/16-matching-red.webp" data-caption="12 October · Matching red. Totally an accident. (It was not.)"><img src="assets/photos/16-matching-red.webp" alt="Krethisa and Naveesen cheek to cheek, both wearing red" loading="lazy"></button>
@@ -364,8 +375,8 @@
       <div class="inner open-layout">
         <div class="sticky reveal">
           <div class="kicker">A safe place for every mood</div><h2 class="title">Open this when <em>you need me.</em></h2>
-          <p class="copy">You never have to arrive here happy. Bring the tired version, the worried version, the quiet version—every one of them is loved. Some letters are sealed until their day comes.</p>
-          <div class="open-output" id="open-output" aria-live="polite"><i id="open-icon">🫂</i><h3 id="open-title">For whatever today feels like</h3><p id="open-message">Tap one of the little letters. I left words for the version of you that needs them.</p></div>
+          <p class="copy">You never have to arrive here happy. Bring the tired version, the worried version, the quiet version. Every one of them is loved. Some letters are sealed until their day comes.</p>
+          <div class="open-output" id="open-output" aria-live="polite"><i id="open-icon">🫂</i><h3 id="open-title">For whatever today feels like</h3><p id="open-message">Tap one of the little letters. I left words for the version of you that needs them.</p><div id="open-extra"></div></div>
         </div>
         <div class="open-grid reveal" id="open-grid">
           <button class="open-card" type="button" data-open="sad"><span>🌧️</span><strong>Open when you're sad</strong><small>There is room for the tears too.</small></button>
@@ -405,7 +416,7 @@
                 <p>Since January 14, ordinary days have carried your name. Car rides became memories. A photo became something I could stare at for far too long. A tiny message from you could change the temperature of my whole day.</p>
                 <p>I cannot promise every day will be perfect. I can promise that I will keep trying to be a safe place, that I will listen, that I will learn you again whenever life changes you, and that I will never make you earn the softness you deserve.</p>
                 <p>So come here exactly as you are, bbygurl. Bring your bright days and your heavy ones. Bring your dreams, your fears, your EY stories, your music, your silence, and every future version you are still becoming. I want to know all of them.</p>
-                <p>If love is choosing, then this is me choosing you—in the seconds above, in every hundred-day chapter, and in all the quiet days between them.</p>
+                <p>If love is choosing, then this is me choosing you, in the seconds above, in every hundred-day chapter, and in all the quiet days between them.</p>
               </div>
               <div class="sign">With all my heart, Naveesen 💛</div>
             </article>
@@ -450,7 +461,7 @@
       <div class="inner">
         <div class="reveal"><div class="kicker">A little joy before you go</div><h2 class="title">Catch some love, then <em>take it with you.</em></h2><p class="copy">Because even a forever page should know how to make you smile.</p></div>
         <div class="play-layout reveal">
-          <article class="panel"><h3>Catch my hearts</h3><p>Twenty seconds. Every heart you catch is another reason I am lucky to know you. Golden hearts are worth three.</p><div class="game-stats"><div class="stat"><strong id="game-score">0</strong>Caught</div><div class="stat"><strong id="game-time">20</strong>Seconds</div><div class="stat"><strong id="game-best">0</strong>Your best</div></div><div class="game-area" id="game-area"></div><button class="small-btn" id="game-btn" type="button">Start the game</button><p class="game-msg" id="game-msg"></p></article>
+          <article class="panel"><h3>Catch my hearts</h3><p>Twenty seconds. Every heart you catch is another reason I am lucky to know you. Golden hearts are worth three.</p><div class="game-stats"><div class="stat"><strong id="game-score">0</strong>Caught</div><div class="stat"><strong id="game-time">20</strong>Seconds</div><div class="stat"><strong id="game-best">0</strong>Your best</div></div><div class="game-area" id="game-area"><button class="game-start" type="button">💗<span>Tap to start</span></button></div><button class="small-btn" id="game-btn" type="button">Start the game</button><p class="game-msg" id="game-msg"></p></article>
           <article class="panel surprise"><div><h3>One more thing…</h3><p>Press this whenever you need a tiny burst of love. It is never the same twice in a row.</p></div><button class="surprise-btn" id="surprise-btn" type="button">Love me<br>extra today</button><p class="surprise-out" id="surprise-out">Your surprise is waiting right here.</p></article>
         </div>
       </div>
@@ -459,9 +470,9 @@
 
   <footer>
     <figure class="footer-photo reveal"><img src="assets/photos/19-birthday-night-us.webp" alt="Krethisa and Naveesen smiling together at night" loading="lazy"></figure>
-    <h2 class="reveal">Still you. Still us. Still choosing.</h2>
+    <h2 class="reveal"><span class="nb">Still you.</span> <span class="nb">Still us.</span> <span class="nb">Still choosing.</span></h2>
     <p class="reveal">This page will keep changing because our story will. But one thing here is permanent: Krethisa is loved, completely and without conditions.</p>
-    <div class="footer-stats reveal"><span><b id="fs-days">—</b> days together</span><span><b>1</b> birthday edit</span><span><b>1</b> graduate</span><span><b>365</b> stars</span><span><b>∞</b> to go</span></div>
+    <div class="footer-stats reveal"><span><b id="fs-days"></b> days together</span><span><b>1</b> birthday edit</span><span><b>1</b> graduate</span><span><b>365</b> stars</span><span><b>∞</b> to go</span></div>
     <div class="footer-mark reveal">Krethisa × Naveesen · Since 14 January 2026 · Always</div>
     <p class="footer-install" id="footer-install">📱 Tip: tap Share → “Add to Home Screen” and this becomes your own little app.</p>
     <p class="footer-secret">psst… type “krethi” anywhere on this page.</p>
@@ -477,11 +488,12 @@
     <div class="modal-card lightbox-card"><button class="close" type="button" data-close aria-label="Close">×</button><span class="lb-count" id="lb-count"></span><button class="lb-nav lb-prev" type="button" id="lb-prev" aria-label="Previous photo">‹</button><button class="lb-nav lb-next" type="button" id="lb-next" aria-label="Next photo">›</button><img id="lightbox-img" src="assets/photos/03-sunlit-us.webp" alt=""><p id="lightbox-caption"></p></div>
   </div>
 
-  <script src="assets/js/main.js?v=6"></script>
+  <script src="assets/js/main.js?v=7"></script>
+  <script src="assets/js/moments.js?v=1"></script>
   <script>
     (function(){var g=document.getElementById('gate');function free(){g.classList.add('gone');document.body.classList.remove('locked')}
     if(!window.__kReady){g.addEventListener('click',free);setTimeout(function(){if(!window.__kReady)free()},6000)}})();
   </script>
-  <script type="module" src="assets/js/heart3d.js?v=5"></script>
+  <script type="module" src="assets/js/heart3d.js?v=6"></script>
 </body>
 </html>

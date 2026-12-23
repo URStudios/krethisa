@@ -1,7 +1,7 @@
 {
   "name": "For Krethisa, Always",
   "short_name": "Krethisa",
-  "description": "Our little universe — every day of us, in one place.",
+  "description": "Our little universe. Every day of us, in one place.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

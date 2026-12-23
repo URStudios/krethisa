@@ -1,4 +1,4 @@
-/* For Krethisa, Always — v4 ("almost one year" edition) */
+/* For Krethisa, Always · v5 */
 (function () {
   'use strict';
   const $ = (s, r) => (r || document).querySelector(s);
@@ -131,7 +131,6 @@
     for (let i = 0; i < amount; i++) { const p = document.createElement('span'); p.className = 'petal'; p.textContent = icons[(Math.random() * icons.length) | 0]; p.style.left = Math.random() * 100 + 'vw'; p.style.fontSize = (.7 + Math.random() * 1.4) + 'rem'; p.style.setProperty('--time', (3.2 + Math.random() * 3.2) + 's'); p.style.setProperty('--drift', (-80 + Math.random() * 160) + 'px'); p.style.animationDelay = Math.random() * .8 + 's'; document.body.appendChild(p); setTimeout(() => p.remove(), 7600); }
   }
   function bigHeart(x, y) { buzz(20); const h = document.createElement('span'); h.className = 'big-heart'; h.textContent = '💗'; h.style.left = x + 'px'; h.style.top = y + 'px'; document.body.appendChild(h); setTimeout(() => h.remove(), 950); confetti(18, { x, y, burst: true, hearts: true }); }
-  window.KLove = { confetti, fireworks, petals, toast };
 
   /* ---------------- our song: plays once per visit, never loops ---------------- */
   const music = (function () {
@@ -167,7 +166,7 @@
   $('#env-letter').textContent = IS_BIRTHDAY ? 'Happy birthday ♡' : IS_ANNIV ? 'One year ♡' : 'For Krethisa ♡';
   $('#logo-day').textContent = 'DAY ' + dNow;
   $('#fs-days').textContent = dNow;
-  $('#hero-eyebrow').textContent = 'Our story · Day ' + dNow + ' · Since 14 January 2026';
+  $('#hero-eyebrow').textContent = 'Our story · Since 14 January 2026';
   if (yDone >= 1) {
     $('#hero-title').innerHTML = (yDone === 1 ? 'One whole year' : words(yDone).replace(/^./, c => c.toUpperCase()) + ' whole years') + ' <em class="shine">of you, and counting.</em>';
   }
@@ -337,7 +336,7 @@
       const y = yearsDone(), celebrating = y >= 1 && NOW() - anniversary(y) < 7 * DAY, yIdx = celebrating ? y - 1 : y; // which year's sky to show
       yStart = yIdx === 0 ? START : anniversary(yIdx); yEnd = anniversary(yIdx + 1);
       N = Math.round((yEnd - yStart) / DAY); startOff = offsetOf(yStart);
-      const cyH = 2.2, scales = [1, .86, .72, .585, .455, .335, .225, .125];
+      const cyH = 2.2, scales = [1, .89, .78, .67, .57, .47, .38];
       const tot = scales.reduce((a, b) => a + b, 0), counts = scales.map(s => Math.round(N * s / tot));
       counts[0] += N - counts.reduce((a, b) => a + b, 0);
       // nested hearts: outer ring = earliest days, each scaled around the heart's centre
@@ -380,9 +379,10 @@
       // centre: the anniversary heart
       const c = pts.center, full = lit >= N, pulse = 1 + .08 * Math.sin(tt * 2.4), left = N - lit + 1;
       glow(full ? S_PINK : S_WHITE, c.x, c.y, full ? 70 : 40, full ? .6 : .12);
-      ctx.save(); ctx.translate(c.x, c.y); ctx.scale(pulse, pulse); ctx.fillStyle = full ? '#ff91b7' : 'rgba(255,255,255,.18)'; drawHeart(ctx, 0, -11, 22); ctx.restore();
-      ctx.fillStyle = full ? '#ffe3a8' : 'rgba(255,255,255,.45)'; ctx.font = '700 11px "DM Sans",sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(full ? 'ONE YEAR' : left + (left === 1 ? ' DAY' : ' DAYS') + ' TO GO', c.x, c.y + 28);
+      const u = Math.min(1, W / 520) * .4 + .6, top = c.y - 16 * u; ctx.textAlign = 'center';
+      ctx.save(); ctx.translate(c.x, top); ctx.scale(pulse * u, pulse * u); ctx.fillStyle = full ? '#ff91b7' : 'rgba(255,145,183,.2)'; drawHeart(ctx, 0, -29, 62); ctx.restore();
+      ctx.fillStyle = full ? '#fff6ea' : '#ffe9cc'; ctx.font = '400 ' + Math.round(30 * u) + 'px "Playfair Display",Georgia,serif'; ctx.fillText(full ? '365' : left, c.x, top + 9 * u);
+      ctx.fillStyle = 'rgba(255,225,180,.85)'; ctx.font = '700 ' + Math.round(9.5 * u) + 'px "DM Sans",sans-serif'; ctx.fillText(full ? 'ONE YEAR' : left === 1 ? 'DAY TO GO' : 'DAYS TO GO', c.x, top + 48 * u);
     }
     function loop(now) {
       if (revealed && shown < lit) { const k = Math.min(1, (now - t0) / 2600); shown = Math.floor((1 - Math.pow(1 - k, 3)) * lit); }
@@ -430,8 +430,8 @@
   /* ---------------- milestones / capsules ---------------- */
   const milestones = {
     100: { icon: '🌱', title: 'Our first little forever.', card: 'The first hundred days taught me how quickly a person can become part of every ordinary thought.', message: 'One hundred days ago, this story was still learning its shape. Since then, your name has found its way into my mornings, my random smiles, and the quiet parts of every day. Thank you for our first hundred, Krethi ma.', photo: 'assets/photos/02-car-grey.webp', alt: 'Krethisa and Naveesen together' },
-    200: { icon: '💗', title: 'Two hundred days of choosing you.', card: 'Two hundred days, so many tiny memories, and somehow I still feel lucky every time your name appears.', message: 'Two hundred mornings, two hundred little chances to choose you, and a whole future still waiting. I love the story we are building—not only the beautiful pictures, but the patience, the honesty, the ordinary days, and every version of you inside them.', photo: 'assets/photos/04-her-flowers.webp', alt: 'Krethisa smiling with flowers' },
-    300: { icon: '✨', title: 'Three hundred days, still my favourite.', card: 'A birthday, a graduation on the way, and a reel I made of your little moments. Press play inside.', message: 'Three hundred days and somehow you still surprise my heart. On our three-hundredth day I put your little moments into one reel—the sleepy ones, the giggly ones, the ones you didn’t know I kept. This is what my phone gallery looks like: mostly you.', video: 'assets/video/day-300-reel.mp4', poster: 'assets/video/day-300-poster.webp' },
+    200: { icon: '💗', title: 'Two hundred days of choosing you.', card: 'Two hundred days, so many tiny memories, and somehow I still feel lucky every time your name appears.', message: 'Two hundred mornings, two hundred little chances to choose you, and a whole future still waiting. I love the story we are building: not only the beautiful pictures, but the patience, the honesty, the ordinary days, and every version of you inside them.', photo: 'assets/photos/04-her-flowers.webp', alt: 'Krethisa smiling with flowers' },
+    300: { icon: '✨', title: 'Three hundred days, still my favourite.', card: 'A birthday, a graduation on the way, and a reel I made of your little moments. Press play inside.', message: 'Three hundred days and somehow you still surprise my heart. On our three-hundredth day I put your little moments into one reel: the sleepy ones, the giggly ones, the ones you didn’t know I kept. This is what my phone gallery looks like: mostly you.', video: 'assets/video/day-300-reel.mp4', poster: 'assets/video/day-300-poster.webp' },
     365: { icon: '💍', title: 'One whole year of us.', card: 'The most special capsule on this page. It opens on 14 January 2027, the day our first year is complete.', message: 'Three hundred and sixty-five days. One birthday, one graduation, hundreds of car rides, and a whole sky of stars, every one of them lit. Krethisa, thank you for the most beautiful year of my life. I would choose you again on day one, and I will keep choosing you on every day after. Happy anniversary, my love. Here’s to year two.', photo: 'assets/photos/19-birthday-night-us.webp', alt: 'Krethisa and Naveesen smiling together at night', special: true },
     400: { icon: '🌙', title: 'Four hundred sunsets closer.', card: 'Another hundred days of learning, laughing, and building a softer place together.', message: 'Four hundred days of your voice, your courage, your softness, and the wonderful way you make ordinary life feel worth recording.', photo: 'assets/photos/10-cinema-us.webp', alt: 'Krethisa and Naveesen at the cinema' },
     500: { icon: '🌸', title: 'Five hundred days of us.', card: 'Half a thousand days, and I would still walk into the beginning just to meet you again.', message: 'Five hundred days is a big number made from very small things: messages, glances, patience, laughter, and choosing each other again.', photo: 'assets/photos/13-close-smiles.webp', alt: 'Krethisa and Naveesen smiling' }
@@ -593,31 +593,117 @@
   /* ---------------- birthday: bokeh, cake, mic ---------------- */
   (function bokeh() { const b = $('#bokeh'); for (let i = 0; i < 16; i++) { const s = document.createElement('i'), z = 30 + Math.random() * 110; s.style.cssText = 'width:' + z + 'px;height:' + z + 'px;left:' + Math.random() * 100 + '%;top:' + Math.random() * 100 + '%;opacity:' + (.15 + Math.random() * .4) + ';--d:' + (8 + Math.random() * 10) + 's;--x:' + (Math.random() * 80 - 40) + 'px;--y:' + (Math.random() * 80 - 40) + 'px'; b.appendChild(s); } })();
   (function cake() {
-    const candles = $$('.candle'), wish = $('#wish');
+    const zone = $('#cake-zone'), candles = $$('.candle'), wish = $('#wish'), micBtn = $('#mic-btn'), puff = $('#puff'), relight = $('#relight'), meter = $('#mic-level');
     const wishes = ['Wish made. I hope every bit of it comes true, and if it needs help, I’m right here.', 'Shh, don’t tell me the wish. Just know I’m already working on it.', 'Every candle out. Every wish counted. Happy birthday, my love.'];
-    function check() { if (candles.every(c => c.classList.contains('out'))) { wish.textContent = wishes[(Math.random() * wishes.length) | 0]; confetti(140, { hearts: true }); petals(20); stopMic(); } }
-    candles.forEach(c => c.addEventListener('click', () => { if (!c.classList.contains('out')) { c.classList.add('out'); buzz(12); check(); } }));
-    $('#relight').addEventListener('click', () => { candles.forEach(c => c.classList.remove('out')); wish.textContent = ''; });
-    let stream = null, actx = null, rafM = 0;
-    function stopMic() { cancelAnimationFrame(rafM); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; if (actx) actx.close(); actx = null; $('#cake-zone').classList.remove('mic-on'); $('#mic-btn').textContent = '🎤 Blow with the mic'; }
-    $('#mic-btn').addEventListener('click', async () => {
-      if (stream) { stopMic(); return; }
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Your browser can’t use the mic here. Tap the flames instead 🕯️'); return; }
+    const lit = () => candles.filter(c => !c.classList.contains('out'));
+    const say = t => { if (wish.textContent !== t) wish.textContent = t; };
+    const setWind = w => zone.style.setProperty('--wind', w.toFixed(3)); // the flames lean with her breath
+    function putOut(c) {
+      c.classList.add('out'); relight.hidden = false; buzz(12);
+      if (lit().length) return;
+      stopMic(); stopPuff(); setWind(0); zone.classList.add('wished');
+      say(wishes[(Math.random() * wishes.length) | 0]); confetti(140, { hearts: true }); petals(20);
+    }
+    candles.forEach(c => c.addEventListener('click', () => { if (!c.classList.contains('out')) putOut(c); }));
+    relight.addEventListener('click', () => { candles.forEach(c => c.classList.remove('out')); zone.classList.remove('wished'); relight.hidden = true; say(''); });
+
+    // One breath, wherever it comes from (mic or button): it has to last a moment, then the candles go one by one.
+    let breath = 0, lastOut = 0;
+    function blow(strength, dt, now) {
+      breath = strength > 0 ? Math.min(1, breath + dt / 300 * (.5 + strength)) : Math.max(0, breath - dt / 260);
+      setWind(Math.max(strength * .9, breath * .55));
+      if (breath > .55 && now - lastOut > 190) { const l = lit(); if (l.length) { lastOut = now; putOut(l[(Math.random() * l.length) | 0]); } }
+    }
+
+    /* ---- the microphone ----
+       iPhones send the mic through Apple's phone-call processing unless a page asks for the raw sound.
+       That processing treats a breath as background noise and removes it, which is why the candles
+       ignored her. So: ask for the raw mic, wake the audio inside the tap itself (an iOS rule), and
+       compare her breath with how quiet the room is instead of using one fixed loudness. */
+    let mic = null, micId = 0;
+    function stopMic() {
+      if (!mic) return; const m = mic; mic = null;
+      cancelAnimationFrame(m.raf); if (m.stream) m.stream.getTracks().forEach(t => t.stop());
+      try { const c = m.ctx.close(); if (c && c.catch) c.catch(() => {}); } catch (e) {}
+      breath = 0; setWind(0); zone.classList.remove('mic-on'); micBtn.textContent = '🎤 Blow for real';
+      if (m.song) setTimeout(() => { if (!mic) music.start(); }, 500);
+    }
+    function useButton(msg) { stopMic(); say(msg); puff.classList.remove('nudge'); void puff.offsetWidth; puff.classList.add('nudge'); }
+    async function openMic() {
+      const ask = c => navigator.mediaDevices.getUserMedia({ audio: c });
+      try { return await ask({ echoCancellation: false, noiseSuppression: false, autoGainControl: false }); }
+      catch (e) { if (e && /NotAllowed|NotFound|Security/.test(e.name)) throw e; return ask(true); }
+    }
+    async function startMic() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { useButton('This browser keeps the mic to itself. Hold the 🌬️ button instead, the wish still counts.'); return; }
+      const ctx = new AC(), wake = () => { try { const p = ctx.resume(); return p && p.catch ? p.catch(() => {}) : Promise.resolve(); } catch (e) { return Promise.resolve(); } };
+      wake(); // before any waiting, while we are still inside her tap
+      if (!lit().length) relight.click();
+      const id = ++micId; mic = { id, ctx, stream: null, raf: 0, song: music.on }; if (music.on) music.stop();
+      micBtn.textContent = '⏹ Stop listening'; say('Say yes to the microphone, then make a wish…');
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        actx = new (window.AudioContext || window.webkitAudioContext)();
-        const src = actx.createMediaStreamSource(stream), an = actx.createAnalyser(); an.fftSize = 1024; src.connect(an);
-        const data = new Uint8Array(an.fftSize); let loud = 0, lastBlow = 0;
-        $('#cake-zone').classList.add('mic-on'); $('#mic-btn').textContent = '⏹ Stop mic'; wish.textContent = 'Now blow gently, like it’s a real cake…';
-        (function listen(t) {
-          an.getByteTimeDomainData(data); let sum = 0; for (let i = 0; i < data.length; i++) { const v = (data[i] - 128) / 128; sum += v * v; }
-          const rms = Math.sqrt(sum / data.length); $('#mic-level').style.width = Math.min(100, rms * 400) + '%';
-          if (rms > .14) loud++; else loud = Math.max(0, loud - 1);
-          if (loud > 6 && t - lastBlow > 180) { const lit = candles.filter(c => !c.classList.contains('out')); if (lit.length) { lit[(Math.random() * lit.length) | 0].classList.add('out'); lastBlow = t; buzz(12); check(); } }
-          if (stream) rafM = requestAnimationFrame(listen);
-        })(0);
-      } catch (e) { stopMic(); toast('No mic? No problem. Tap the flames instead 🕯️'); }
-    });
+        const stream = await openMic();
+        if (!mic || mic.id !== id) { stream.getTracks().forEach(t => t.stop()); return; } // she changed her mind
+        mic.stream = stream;
+        if (ctx.state !== 'running') await Promise.race([wake(), new Promise(r => setTimeout(r, 700))]);
+        if (!mic || mic.id !== id) return;
+        const an = ctx.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0;
+        mic.src = ctx.createMediaStreamSource(stream); mic.src.connect(an); // kept on `mic` so Safari does not clean it up early
+        zone.classList.add('mic-on'); say('Now blow, like it’s a real cake…');
+        const f = new Float32Array(an.fftSize), by = new Uint8Array(an.fftSize), t0 = performance.now(), room = [];
+        let last = t0, level = -90, floor = null, heard = 0, ready = 0, silent = 0, woke = false, trying = 0, steady = 0;
+        const listen = now => {
+          if (!mic || mic.id !== id) return;
+          mic.raf = requestAnimationFrame(listen);
+          const dt = Math.max(0, Math.min(100, now - last)), age = now - t0; last = now;
+          if (an.getFloatTimeDomainData) an.getFloatTimeDomainData(f); else { an.getByteTimeDomainData(by); for (let i = 0; i < f.length; i++) f[i] = (by[i] - 128) / 128; }
+          let mean = 0, sum = 0; for (let i = 0; i < f.length; i++) mean += f[i]; mean /= f.length;
+          for (let i = 0; i < f.length; i++) { const v = f[i] - mean; sum += v * v; }
+          const rms = Math.sqrt(sum / f.length), db = 20 * Math.log10(rms + 1e-6);
+          // a perfectly flat line means the phone is not letting us hear anything at all
+          silent = rms < 1e-5 ? silent + dt : 0;
+          if (silent > 1200 && !woke) { woke = true; wake(); }
+          if (silent > 3500) { useButton('I can’t hear the mic on this phone. Hold the 🌬️ button instead, the wish still counts.'); return; }
+          level += (db - level) * (db > level ? .6 : .25);
+          if (floor === null) { // learn how loud the room is first (skipping the mic's own warm-up)
+            if (!heard && rms > 1e-5) heard = now;
+            if (!heard || now - heard < 140) return;
+            room.push(db); if (now - heard < 480) return;
+            room.sort((a, b) => a - b); floor = Math.max(-72, Math.min(-38, room[room.length >> 2])); level = floor; ready = now;
+          }
+          const over = level - floor, need = 17 - 8 * Math.min(1, (now - ready) / 9000);   // gets easier the longer she tries
+          const strength = over > need ? Math.min(1, .35 + (over - need) / 14) : 0;
+          steady = strength ? steady + dt : 0; if (steady > 5000) { floor = level; steady = 0; } // nobody blows for 5 seconds: that is a fan, not a breath
+          if (!strength) floor = Math.max(-72, Math.min(-28, floor + (level - floor) * (level < floor ? .2 : .004)));
+          meter.style.width = Math.max(2, Math.min(100, over / (need + 8) * 100)) + '%';
+          trying = !strength && over > need * .5 ? trying + dt : 0;
+          if (strength) say('Yes! Keep going…'); else if (trying > 500) say('I can hear you. A little stronger…');
+          blow(strength, dt, now);
+          if (mic && age > 30000) useButton('No rush. Try again, or hold the 🌬️ button.');
+        };
+        mic.raf = requestAnimationFrame(listen);
+      } catch (e) {
+        if (!mic || mic.id !== id) return;
+        useButton(e && /NotAllowed|Security/.test(e.name) ? 'The mic is switched off for this page, and that’s okay. Hold the 🌬️ button instead.' : 'No mic? No problem. Hold the 🌬️ button instead.');
+      }
+    }
+    micBtn.addEventListener('click', () => { if (mic) { stopMic(); say(''); } else startMic(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { stopMic(); stopPuff(); } });
+
+    /* ---- press and hold: works on every phone, no permission needed ---- */
+    let puffRaf = 0, puffing = false;
+    function startPuff() {
+      if (puffing) return; if (!lit().length) relight.click(); stopMic(); puffing = true; puff.classList.add('on'); say('Keep holding…');
+      let last = performance.now(); const go = now => { if (!puffing) return; blow(.8, Math.max(0, Math.min(100, now - last)), now); last = now; if (puffing) puffRaf = requestAnimationFrame(go); };
+      puffRaf = requestAnimationFrame(go);
+    }
+    function stopPuff() { if (!puffing) return; puffing = false; cancelAnimationFrame(puffRaf); puff.classList.remove('on'); breath = 0; setWind(0); if (lit().length) say('Almost. Hold it a little longer.'); }
+    puff.addEventListener('pointerdown', e => { e.preventDefault(); startPuff(); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => puff.addEventListener(n, stopPuff));
+    puff.addEventListener('contextmenu', e => e.preventDefault());
+    puff.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); startPuff(); } });
+    puff.addEventListener('keyup', stopPuff);
   })();
   (function nextBday() { const nb = nextBirthday(), left = Math.round((nb - midnight(NOW())) / DAY); $('#next-bday').textContent = left === 0 ? '🎂 It’s today! Happy birthday, Krethisa!' : 'Next birthday in ' + left + ' days · ' + fmt(nb, { day: 'numeric', month: 'long', year: 'numeric' }); })();
 
@@ -633,6 +719,7 @@
     }
     confetti(150, { colors: GOLD }); buzz([30, 40, 30]); toast('Congratulations, graduate! 🎓 So proud of you.');
   });
+  $('#diploma').addEventListener('click', e => { if (!e.currentTarget.classList.contains('open')) $('#open-diploma').click(); });
   $('#open-diploma').addEventListener('click', () => { const d = $('#diploma'), open = d.classList.toggle('open'); $('#open-diploma').textContent = open ? '📜 Roll it back up' : '📜 Unroll your certificate'; if (open) { confetti(60, { colors: GOLD }); setTimeout(() => d.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); } });
 
   /* ---------------- today ---------------- */
@@ -641,7 +728,7 @@
     ['✨', 'The softness in you is not weakness. It is one of the bravest things about you.'], ['🌙', 'If today feels heavy, let me hold the reminder: you do not have to carry everything alone.'],
     ['🦋', 'You are allowed to grow slowly, change your mind, rest, and become someone new. I will learn that version too.'], ['💗', 'Somewhere in this exact moment, Naveesen is very grateful that the universe made a Krethisa.'],
     ['🌷', 'You are not difficult to love. You simply deserve a love gentle enough to understand you.'], ['🌟', 'Your smile still changes the entire mood of my day. That is a ridiculous amount of power, bbygurl.'],
-    ['🫂', 'Come as you are today—happy, tired, quiet, messy. None of those versions get less love.'], ['☀️', 'You are the warm part of so many memories I never knew I would treasure this much.'],
+    ['🫂', 'Come as you are today, whether that is happy, tired, quiet or messy. None of those versions get less love.'], ['☀️', 'You are the warm part of so many memories I never knew I would treasure this much.'],
     ['💌', 'Being loved by me is not a test you can fail. There is no performance required here.'], ['🌺', 'I hope you see yourself one day the way I see you: rare, resilient, brilliant, and so easy to adore.'],
     ['🎓', 'You walked up those steps in royal blue. Never forget you are someone who finishes hard things.'], ['🎂', 'The world got a little brighter on 16 October. I just happen to get the best seat.'],
     ['⭐', 'Every star on this page is a day you made better just by being in it.'], ['🌧️', 'Even rainy car rides become my favourite memories when you’re in the passenger seat.'],
@@ -652,7 +739,7 @@
   const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / DAY); let noteOffset = 0;
   function daily(index) { const n = notes[index % notes.length]; $('#daily-icon').textContent = n[0]; $('#daily-message').textContent = n[1]; $('#daily-reason').textContent = 'Today’s reason: ' + reasons[index % reasons.length] + '.'; }
   const dp = photoList[dayOfYear % photoList.length]; $('#daily-photo').src = dp[0]; $('#daily-photo').alt = dp[1];
-  $('#today-day').textContent = today.getDate(); $('#today-month').textContent = fmt(today, { month: 'long', weekday: 'long' }); $('#today-dayof').textContent = 'day ' + dNow + ' of us';
+  $('#today-day').textContent = today.getDate(); $('#today-month').textContent = fmt(today, { weekday: 'long' }) + ' · ' + fmt(today, { month: 'long' }); $('#today-dayof').textContent = 'day ' + dNow + ' of us';
   $('#daily-tag').textContent = fmt(today, { weekday: 'long' }) + '’s love note'; daily(dayOfYear);
   $('#today-greet').textContent = greeting + '. A different memory, a different reason, and another reminder that you never have to wonder whether you are loved.';
   $('#another-note').addEventListener('click', function () { noteOffset++; daily(dayOfYear + noteOffset * 5); const p = photoList[(dayOfYear + noteOffset) % photoList.length]; $('#daily-photo').src = p[0]; $('#daily-photo').alt = p[1]; this.textContent = 'Okay, one more'; });
@@ -731,7 +818,9 @@
     $$('.open-card').forEach(x => x.classList.remove('active')); btn.classList.add('active');
     const out = $('#open-output'); out.classList.remove('swap'); void out.offsetWidth; if (!reduced) out.classList.add('swap');
     $('#open-icon').textContent = d[0]; $('#open-title').textContent = d[1]; $('#open-message').textContent = d[2];
-    if (innerWidth < 1080) out.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const M = window.KMoments, key = d[0] === '🔒' ? 'sealed' : btn.dataset.open;
+    if (M && innerWidth <= 860) M.sheet(key, d, btn);
+    else { if (M) M.extras($('#open-extra'), key); if (innerWidth < 1080) out.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   }));
 
   /* ---------------- letters + flip reasons ---------------- */
@@ -784,12 +873,13 @@
     h.addEventListener('click', e => { if (!active) return; score += gold ? 3 : 1; $('#game-score').textContent = score; buzz(gold ? 25 : 8); const r = h.getBoundingClientRect(); confetti(gold ? 16 : 6, { x: r.left + r.width / 2, y: r.top + r.height / 2, burst: true, hearts: true, colors: gold ? GOLD : PALETTE }); h.remove(); });
     gameArea.appendChild(h); setTimeout(() => h.remove(), 2100);
   }
-  function endGame() { active = false; clearTimers(); gameArea.innerHTML = ''; gameBtn.textContent = 'Play again'; let msg = score + ' hearts caught—and somehow still fewer than the reasons you are loved. 💗'; if (score > best) { best = score; store.set('kBest', best); $('#game-best').textContent = best; msg = 'New best: ' + score + '! You are officially the champion of my heart. 🏆'; confetti(100, { hearts: true }); } $('#game-msg').textContent = msg; }
+  function endGame() { active = false; clearTimers(); gameArea.innerHTML = '<button class="game-start" type="button">💗<span>Play again</span></button>'; gameBtn.textContent = 'Play again'; let msg = score + ' hearts caught, and somehow still fewer than the reasons you are loved. 💗'; if (score > best) { best = score; store.set('kBest', best); $('#game-best').textContent = best; msg = 'New best: ' + score + '! You are officially the champion of my heart. 🏆'; confetti(100, { hearts: true }); } $('#game-msg').textContent = msg; }
   function startGame() { clearTimers(); gameArea.innerHTML = ''; score = 0; left = 20; active = true; $('#game-score').textContent = '0'; $('#game-time').textContent = '20'; $('#game-msg').textContent = ''; gameBtn.textContent = 'Restart'; spawnHeart(); heartTimer = setInterval(spawnHeart, 680); clockTimer = setInterval(() => { left--; $('#game-time').textContent = left; if (left <= 0) endGame(); }, 1000); }
   gameBtn.addEventListener('click', startGame);
+  gameArea.addEventListener('click', e => { if (!active && e.target.closest('.game-start')) startGame(); });
 
   /* ---------------- surprise ---------------- */
-  const surprises = ['Breaking news: Naveesen just thought about his bby and smiled again.', 'You are doing better than the worried voice in your head is telling you.', 'Your smile has been promoted to favourite sight in the universe.', 'Plot twist: you were never too much. You were simply waiting for safer love.', 'Today’s award goes to Krethisa—for being brilliant, beautiful, and wonderfully herself.', 'You are someone’s favourite notification, favourite face, and favourite part of January.', 'Go drink some water, rest your shoulders, and remember that you do not have to earn softness.', 'The universe called. It said the girl reading this deserves a forehead kiss and a very good snack.', 'If I had to choose all over again, I would still look for the girl with your exact heart.', 'Reminder: you are a graduate. Act accordingly (dramatically, with a cap toss).', 'Fun fact: there are 365 stars on this page and you outshine every one of them.', 'Year two forecast: more hugs, more food, more of your laugh. 100% chance.', 'Your birthday was in October, but I will be celebrating you all year anyway.'];
+  const surprises = ['Breaking news: Naveesen just thought about his bby and smiled again.', 'You are doing better than the worried voice in your head is telling you.', 'Your smile has been promoted to favourite sight in the universe.', 'Plot twist: you were never too much. You were simply waiting for safer love.', 'Today’s award goes to Krethisa, for being brilliant, beautiful, and wonderfully herself.', 'You are someone’s favourite notification, favourite face, and favourite part of January.', 'Go drink some water, rest your shoulders, and remember that you do not have to earn softness.', 'The universe called. It said the girl reading this deserves a forehead kiss and a very good snack.', 'If I had to choose all over again, I would still look for the girl with your exact heart.', 'Reminder: you are a graduate. Act accordingly (dramatically, with a cap toss).', 'Fun fact: there are 365 stars on this page and you outshine every one of them.', 'Year two forecast: more hugs, more food, more of your laugh. 100% chance.', 'Your birthday was in October, but I will be celebrating you all year anyway.'];
   let last = -1;
   $('#surprise-btn').addEventListener('click', () => { let i; do { i = (Math.random() * surprises.length) | 0; } while (i === last); last = i; $('#surprise-out').textContent = surprises[i]; petals(18); });
 
@@ -803,11 +893,12 @@
     if (/android/i.test(ua)) el.textContent = '📱 Tip: tap ⋮ → “Add to Home screen” and this becomes your own little app.';
     else if (!/iphone|ipad|ipod/i.test(ua)) el.hidden = true;
   })();
-  $('.footer-secret').textContent ='psst… type “krethi” anywhere, or tap the logo five times.';
+  $('.footer-secret').textContent = finePointer ? 'psst… type “krethi” anywhere, or tap the logo five times.' : 'psst… tap the logo five times.';
   const baseTitle = document.title;
   document.addEventListener('visibilitychange', () => { document.title = document.hidden ? 'Come back, Krethi ma 🥺' : 'There you are 💗'; if (!document.hidden) setTimeout(() => { document.title = baseTitle; }, 1800); });
 
   updateStory(); setInterval(updateStory, 30000);
+  window.KLove = { confetti, fireworks, petals, toast, buzz, bigHeart, music, store, NOW, START, DAY, fmt, midnight, daysTogether, yearsDone, anniversary, words, reduced, openModal, closeModal };
   window.__kReady = true;
-  console.log('%cHi Krethi 💗', 'font:700 22px Georgia;color:#e95184', '\nIf you are reading the console, you are exactly as curious as I love you for being.\nEvery line of this page was written for you. — N');
+  console.log('%cHi Krethi 💗', 'font:700 22px Georgia;color:#e95184', '\nIf you are reading the console, you are exactly as curious as I love you for being.\nEvery line of this page was written for you.\nLove, N');
 })();

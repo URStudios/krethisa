@@ -13,7 +13,7 @@ async function boot() {
   camera.position.set(0, 0, 8.2);
 
   const small = innerWidth < 700;
-  const N = small ? 2600 : 5200;
+  const N = small ? 3400 : 5200;
 
   /* ---- target shapes ---- */
   const hx = t => 16 * Math.pow(Math.sin(t), 3);
@@ -58,7 +58,7 @@ async function boot() {
   const toAnniv = Math.ceil((new Date(2026 + y + 1, 0, 14) - Date.now()) / 86400000);
   const w = small ? 4.2 : 5.2;
   const shapes = [
-    { pos: heart(), label: 'a heart, for you', beat: true },
+    { pos: heart(), label: 'hold my heart, really', beat: true },
     { pos: await text('K ♥ N', w), label: 'Krethisa & Naveesen' },
     { pos: await text(String(days), w * .8), label: 'day ' + days + ' of us' },
     { pos: y === 0 ? await text(toAnniv + ' → 365', w) : await text(y + (y === 1 ? ' year' : ' years'), w), label: y === 0 ? toAnniv + ' days until one year' : 'and counting, forever' },
@@ -80,7 +80,7 @@ async function boot() {
   const dg = dot.getContext('2d'), grd = dg.createRadialGradient(32, 32, 0, 32, 32, 32);
   grd.addColorStop(0, 'rgba(255,255,255,1)'); grd.addColorStop(.25, 'rgba(255,255,255,.75)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
   dg.fillStyle = grd; dg.fillRect(0, 0, 64, 64);
-  const mat = new THREE.PointsMaterial({ size: small ? .085 : .07, map: new THREE.CanvasTexture(dot), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  const mat = new THREE.PointsMaterial({ size: small ? .1 : .07, map: new THREE.CanvasTexture(dot), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
   const group = new THREE.Group(); scene.add(group);
   group.add(new THREE.Points(geo, mat));
 
@@ -106,7 +106,20 @@ async function boot() {
   let shape = 0, last = performance.now();
   function setShape(i) { shape = (i + shapes.length) % shapes.length; label.textContent = shapes[shape].label; last = performance.now(); }
   document.getElementById('morph-next').addEventListener('click', e => { e.stopPropagation(); setShape(shape + 1); });
-  canvas.addEventListener('click', () => { setShape(shape + 1); try { navigator.vibrate && navigator.vibrate(10); } catch (e) {} });
+  // tap: next shape. press and hold: it beats faster and faster, then bursts
+  let holdAt = 0, heldLong = false, burst = 0;
+  const HOLD = 1700;
+  canvas.addEventListener('pointerdown', () => { holdAt = performance.now(); heldLong = false; });
+  const release = () => { if (holdAt && performance.now() - holdAt > 380) heldLong = true; holdAt = 0; };
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => canvas.addEventListener(n, release));
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('click', () => { if (heldLong) { heldLong = false; return; } setShape(shape + 1); try { navigator.vibrate && navigator.vibrate(10); } catch (e) {} });
+  function burstNow() {
+    holdAt = 0; heldLong = true; burst = 1;
+    for (let i = 0; i < N; i++) { const a = Math.random() * 6.283, b = Math.acos(2 * Math.random() - 1), r = 2.2 + Math.random() * 3; pos[i * 3] += Math.sin(b) * Math.cos(a) * r; pos[i * 3 + 1] += Math.sin(b) * Math.sin(a) * r; pos[i * 3 + 2] += Math.cos(b) * r * .6; }
+    label.textContent = 'I felt that'; last = performance.now();
+    const K = window.KLove; if (K) { const r = stage.getBoundingClientRect(); K.confetti(90, { x: r.left + r.width / 2, y: r.top + r.height / 2, burst: true, hearts: true }); K.toast('I felt that. I love you, Krethi ma 💗', 4200); K.buzz([30, 60, 30, 60, 120]); }
+  }
   setShape(0);
 
   function resize() {
@@ -122,24 +135,30 @@ async function boot() {
   new IntersectionObserver(es => { visible = es[0].isIntersecting; wake(); }).observe(stage);
   document.addEventListener('visibilitychange', wake);
 
-  const clock = new THREE.Clock();
+  const clock = new THREE.Clock(); let phase = 0, prevT = 0;
   function tick(now) {
     if (!visible || document.hidden) { running = false; return; }
     const t = clock.getElapsedTime();
+    const dt = Math.min(.1, t - prevT); prevT = t;
+    const hold = holdAt ? Math.min(1, Math.max(0, now - holdAt - 250) / (HOLD - 250)) : 0;
+    if (hold > 0 && shape !== 0) setShape(0);
+    if (hold > 0) last = now;
+    if (hold >= 1) burstNow();
+    burst = Math.max(0, burst - dt * .8);
     if (!reduced && now - last > 5200) setShape(shape + 1);
-    const S = shapes[shape], tgt = S.pos, ease = reduced ? 1 : .055;
+    const S = shapes[shape], tgt = S.pos, ease = reduced ? 1 : burst > .25 ? .012 : .055;
     const rr = .7, rr2 = rr * rr;
     for (let i = 0; i < N; i++) {
       const j = i * 3, s = seed[i];
       let tx = tgt[j] + Math.sin(t * .9 + s) * .018, ty = tgt[j + 1] + Math.cos(t * .8 + s) * .018, tz = tgt[j + 2];
       pos[j] += (tx - pos[j]) * ease; pos[j + 1] += (ty - pos[j + 1]) * ease; pos[j + 2] += (tz - pos[j + 2]) * ease;
       const dx = pos[j] - world.x, dy = pos[j + 1] - world.y, d2 = dx * dx + dy * dy;
-      if (d2 < rr2) { const f = (1 - d2 / rr2) * .16; pos[j] += dx * f * 3; pos[j + 1] += dy * f * 3; pos[j + 2] += f; }
+      if (d2 < rr2 && !hold) { const f = (1 - d2 / rr2) * .16; pos[j] += dx * f * 3; pos[j + 1] += dy * f * 3; pos[j + 2] += f; }
     }
     geo.attributes.position.needsUpdate = true;
     // heartbeat: a soft double thump
-    const ph = (t * 1.15) % 1, beat = S.beat ? Math.exp(-Math.pow((ph - .1) / .05, 2)) * .07 + Math.exp(-Math.pow((ph - .3) / .06, 2)) * .045 : 0;
-    group.scale.setScalar(1 + beat);
+    phase += dt * (1.15 + hold * 2.6); const ph = phase % 1, beat = S.beat ? Math.exp(-Math.pow((ph - .1) / .05, 2)) * .07 + Math.exp(-Math.pow((ph - .3) / .06, 2)) * .045 : 0;
+    group.scale.setScalar(1 + beat * (1 + hold) + hold * .22);
     if (S.spin) group.rotation.y += .005;
     else { const targetRY = Math.sin(t * .35) * .28 + px * .45, d = targetRY - group.rotation.y; group.rotation.y += Math.atan2(Math.sin(d), Math.cos(d)) * .05; }
     group.rotation.x += ((S.spin ? .55 : 0) - py * .25 - group.rotation.x) * .05;
