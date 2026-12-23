@@ -694,3 +694,7 @@ footer .footer-mark{text-wrap:balance;line-height:1.7}
 @keyframes peek{0%,100%{rotate:0deg;translate:0}30%{rotate:-7deg;translate:-34px}65%{rotate:6deg;translate:28px}}
 @media(max-width:600px){.frame img{object-position:50% 30%}.tl-static .tl-track{margin:-24px 0 -30px;padding-top:28px;padding-bottom:58px}.tl-static .tl-card{box-shadow:0 14px 30px rgba(66,24,55,.18)}}
 @media(max-width:600px) and (max-height:700px){.stage{height:clamp(205px,34svh,260px)}.hero-copy{padding-top:12px}.eyebrow{margin-bottom:8px}.hero h1{font-size:clamp(2.3rem,11vw,3rem)}.rings{margin-top:16px}}
+/* the photos step back while the light spells something, so no letter is hidden */
+.pol-a{transform-origin:0 0}.pol-b{transform-origin:100% 100%}
+.stage.spell .pol-a{transform:translateY(-14%) rotate(-9deg) scale(.68)}
+.stage.spell .pol-b{transform:translateY(16%) rotate(8deg) scale(.68)}

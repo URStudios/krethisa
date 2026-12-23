@@ -52,7 +52,7 @@
   const go = hash => () => { closeStories(); setTimeout(() => { const t = $(hash); if (t) t.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); }, 260); };
   const sky = () => { K.fireworks(4); K.confetti(120, { hearts: true }); buzz([40, 40, 80]); };
   const finale = years >= 1
-    ? { kind: 'end', k: 'Krethisa × Naveesen', t: years === 1 ? 'One whole year. We made it.' : K.words(years) + ' whole years of us.', s: 'I would choose you again on day one, and on every day after it.', cta: ['Light up the sky 🎆', sky], more: ['Read my letter', go('#letter')] }
+    ? { kind: 'end', k: 'Naveesen × Krethisa', t: years === 1 ? 'One whole year. We made it.' : K.words(years) + ' whole years of us.', s: 'I would choose you again on day one, and on every day after it.', cta: ['Light up the sky 🎆', sky], more: ['Read my letter', go('#letter')] }
     : { kind: 'end', k: 'And next', t: toAnniv + (toAnniv === 1 ? ' day' : ' days') + ' until one whole year.', s: 'I would choose you again on day one, and on every day after it.', cta: ['Light up the sky 🎆', sky], more: ['Read my letter', go('#letter')] };
   const sets = {
     year: { name: 'Our year', av: '14-hill-road-us', slides: [

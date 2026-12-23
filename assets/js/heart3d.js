@@ -59,7 +59,7 @@ async function boot() {
   const w = small ? 4.2 : 5.2;
   const shapes = [
     { pos: heart(), label: 'hold my heart, really', beat: true },
-    { pos: await text('K ♥ N', w), label: 'Krethisa & Naveesen' },
+    { pos: await text('N ♥ K', w), label: 'Naveesen loves Krethisa' },
     { pos: await text(String(days), w * .8), label: 'day ' + days + ' of us' },
     { pos: y === 0 ? await text(toAnniv + ' → 365', w) : await text(y + (y === 1 ? ' year' : ' years'), w), label: y === 0 ? toAnniv + ' days until one year' : 'and counting, forever' },
     { pos: galaxy(), label: 'our little galaxy', spin: true }
@@ -104,7 +104,7 @@ async function boot() {
   stage.addEventListener('pointerleave', () => { world.set(99, 99, 0); px = py = 0; });
 
   let shape = 0, last = performance.now();
-  function setShape(i) { shape = (i + shapes.length) % shapes.length; label.textContent = shapes[shape].label; last = performance.now(); }
+  function setShape(i) { shape = (i + shapes.length) % shapes.length; label.textContent = shapes[shape].label; stage.classList.toggle('spell', !shapes[shape].beat && !shapes[shape].spin); last = performance.now(); }
   document.getElementById('morph-next').addEventListener('click', e => { e.stopPropagation(); setShape(shape + 1); });
   // tap: next shape. press and hold: it beats faster and faster, then bursts
   let holdAt = 0, heldLong = false, burst = 0;
